@@ -1,5 +1,7 @@
 # Lisans / Licence
 
+## Uygulamalı Biyoinformatiğe Giriş
+
 Bu depodaki materyaller aşağıdaki şekilde lisanslanır:
 
 - **Betikler, kaynak kodu ve hesaplamalı iş akışları:** [MIT Lisansı](LICENSE-CODE).
@@ -11,5 +13,5 @@ Copyright (c) 2026 RSG Türkiye ve katkıda bulunanlar / RSG Türkiye and contri
 
 Third-party materials, content, software, and datasets are not automatically relicensed. They remain subject to their original licences or other applicable terms, and their notices and conditions must be preserved.
 
-Bu lisans yapısı, RSG Türkiye ve katkıda bulunanlar tarafından sürdürülen, tek bir atölyeye veya katılımcı grubuna bağlı olmayan, kalıcı ve topluluk tarafından geliştirilen Türkçe bir biyoinformatik eğitim kaynağı oluşturmayı amaçlar.
+Bu lisans yapısı, RSG Türkiye ve katkıda bulunanlar tarafından sürdürülen, tek bir atölyeye veya katılımcı grubuna bağlı olmayan, kalıcı ve topluluk tarafından geliştirilen **Uygulamalı Biyoinformatiğe Giriş** kursunu ve Türkçe biyoinformatik eğitim kaynağını desteklemeyi amaçlar.
 

@@ -1,6 +1,6 @@
-# Uygulamalı Biyoinformatik
+# Uygulamalı Biyoinformatiğe Giriş
 
-RSG Türkiye tarafından düzenlenen, ücretsiz ve açık erişimli Türkçe uygulamalı biyoinformatik kursu.
+RSG Türkiye tarafından düzenlenen, ücretsiz ve açık erişimli Türkçe uygulamalı biyoinformatiğe giriş kursu.
 
 ## Lisans / Licensing
 
