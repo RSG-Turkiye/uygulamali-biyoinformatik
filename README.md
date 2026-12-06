@@ -1,3 +1,11 @@
+<table align="center" style="background-color: #ffffff;">
+  <tr>
+    <td align="center" valign="middle"><img src="assets/iscb.svg" alt="International Society for Computational Biology logosu" width="220"></td>
+    <td align="center" valign="middle"><img src="assets/logo_rsgtr.svg" alt="RSG Türkiye logosu" width="180"></td>
+    <td align="center" valign="middle"><img src="assets/ISCBSC_full-color_transparent.png" alt="ISCB Student Council logosu" width="320"></td>
+  </tr>
+</table>
+
 # Uygulamalı Biyoinformatiğe Giriş
 
 RSG Türkiye tarafından hazırlanan ücretsiz, açık erişimli ve uygulamalı Türkçe biyoinformatik eğitim serisi.
