@@ -1,0 +1,15 @@
+# Lisans / Licence
+
+Bu depodaki materyaller aşağıdaki şekilde lisanslanır:
+
+- **Betikler, kaynak kodu ve hesaplamalı iş akışları:** [MIT Lisansı](LICENSE-CODE).
+- **Eğitim materyalleri, sunumlar, dokümantasyon ve alıştırmalar:** [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE-CONTENT).
+
+Copyright (c) 2026 RSG Türkiye ve katkıda bulunanlar / RSG Türkiye and contributors. Bu telif hakkı bildirimi, telif sahipliğinin doğrulanmasına tabidir. / This attribution is subject to confirmation of copyright ownership.
+
+Üçüncü taraf materyalleri, içerikleri, yazılımları ve veri kümeleri otomatik olarak yeniden lisanslanmaz. Bunlar, kendilerine uygulanan özgün lisanslara veya diğer kullanım koşullarına tabi olmaya devam eder; ilgili bildirimler ve koşullar korunmalıdır.
+
+Third-party materials, content, software, and datasets are not automatically relicensed. They remain subject to their original licences or other applicable terms, and their notices and conditions must be preserved.
+
+Bu lisans yapısı, RSG Türkiye ve katkıda bulunanlar tarafından sürdürülen, tek bir atölyeye veya katılımcı grubuna bağlı olmayan, kalıcı ve topluluk tarafından geliştirilen Türkçe bir biyoinformatik eğitim kaynağı oluşturmayı amaçlar.
+
