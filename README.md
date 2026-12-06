@@ -1,8 +1,8 @@
-<table align="center" style="background-color: #ffffff;">
+<table align="center" bgcolor="#ffffff">
   <tr>
-    <td align="center" valign="middle"><img src="assets/iscb.svg" alt="International Society for Computational Biology logosu" width="220"></td>
-    <td align="center" valign="middle"><img src="assets/logo_rsgtr.svg" alt="RSG Türkiye logosu" width="180"></td>
-    <td align="center" valign="middle"><img src="assets/ISCBSC_full-color_transparent.png" alt="ISCB Student Council logosu" width="320"></td>
+    <td align="center" valign="middle" bgcolor="#ffffff"><img src="assets/iscb.svg" alt="International Society for Computational Biology logosu" width="220"></td>
+    <td align="center" valign="middle" bgcolor="#ffffff"><img src="assets/logo_rsgtr.svg" alt="RSG Türkiye logosu" width="180"></td>
+    <td align="center" valign="middle" bgcolor="#ffffff"><img src="assets/ISCBSC_full-color_transparent.png" alt="ISCB Student Council logosu" width="320"></td>
   </tr>
 </table>
 
