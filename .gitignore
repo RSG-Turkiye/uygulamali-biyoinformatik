@@ -1,0 +1,47 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/settings.json
+*.code-workspace
+
+# JetBrains IDEs
+.idea/
+
+# R / RStudio
+.Rhistory
+.RData
+.RDataTmp
+.Rproj.user/
+.Ruserdata
+
+# Positron
+.positron/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+
+# Nextflow runtime files
+.nextflow/
+.nextflow.log
+work/
+.lineage/
+
+# Conda environments created locally by workflows
+.conda/
+
+# Logs and temporary files
+logs/
+*.log
+*_error.txt
+
+# Generated caches and previews
+*_files/
+.quarto/
+*_cache/
+
