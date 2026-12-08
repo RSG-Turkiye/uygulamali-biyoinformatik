@@ -12,10 +12,10 @@ Bu klasördeki ödevler, öğrencilerin kendi ödev depolarında çalıştırmas
 uygulamali-biyoinformatik-odevleri/
 ├── ders-01/
 │   ├── images/
-│   ├── mutasyon_tanimi.py
+│   ├── 2_mutasyon_tanimi.py
 │   ├── README.md
-│   ├── rna_translasyon.py
-│   └── ters_kompliment.py
+│   ├── 3_rna_translasyon.py
+│   └── 1_ters_kompliment.py
 ├── README.md
 └── uygulamali-biyoinformatik-odevleri.code-workspace
 ```
@@ -24,9 +24,9 @@ uygulamali-biyoinformatik-odevleri/
 
 - `ders-01/`: Ders 1 ödevlerine ait dosyalar.
 - `ders-01/images/`: Ödev açıklamalarında kullanılacak görseller.
-- `mutasyon_tanimi.py`: Mutasyon tanımlama ödevi için Python betiği.
-- `rna_translasyon.py`: RNA dizisini amino asit dizisine çevirme ödevi için Python betiği.
-- `ters_kompliment.py`: DNA dizisinin ters komplementini bulma ödevi için Python betiği.
+- `2_mutasyon_tanimi.py`: Mutasyon tanımlama ödevi için Python betiği.
+- `3_rna_translasyon.py`: RNA dizisini amino asit dizisine çevirme ödevi için Python betiği.
+- `1_ters_kompliment.py`: DNA dizisinin ters komplementini bulma ödevi için Python betiği.
 - `ders-01/README.md`: Ders 1 ödevlerinin açıklaması ve çalışma yönergeleri.
 - Kök `README.md`: Kişisel ödev deposunun genel açıklaması.
 - `uygulamali-biyoinformatik-odevleri.code-workspace`: Depoyu VS Code ile açmak için çalışma alanı dosyası.
@@ -61,7 +61,7 @@ DNA'nın iki zinciri antiparaleldir. A ile T, G ile C eşleşir. Bir dizinin ter
 
 ![DNA ters komplementi](images/ters-komplement.svg)
 
-`ters_kompliment.py` dosyasında `reverse_complement(sequence)` fonksiyonunu yazınız. Girdi yalnızca A, T, G ve C karakterlerinden oluşur; küçük harfler de kabul edilir. Sonuç büyük harfli bir string olmalıdır. Boş girdi için boş string döndürünüz.
+`1_ters_kompliment.py` dosyasında `reverse_complement(sequence)` fonksiyonunu yazınız. Girdi yalnızca A, T, G ve C karakterlerinden oluşur; küçük harfler de kabul edilir. Sonuç büyük harfli bir string olmalıdır. Boş girdi için boş string döndürünüz.
 
 | Girdi | Beklenen dönüş değeri |
 |---|---|
@@ -72,6 +72,20 @@ DNA'nın iki zinciri antiparaleldir. A ile T, G ile C eşleşir. Bir dizinin ter
 
 **Birlikte düşünelim:** Eşleşme kurallarını hangi veri yapısıyla temsil edebiliriz? Her nükleotidi nasıl işleyebiliriz? Dizinin yönünü nasıl tersine çevirebiliriz?
 
+### Başarılı kontrol çıktısı
+
+```bash
+rsg-check ders-01 ters_kompliment
+```
+
+Doğru bir çözümde ters komplement testi için tüm test satırları `PASSED` görünür ve özet yaklaşık olarak şöyle biter:
+
+```text
+12 passed
+```
+
+Kontrol edilen temel dönüşümler şunlardır: `ATGCCG → CGGCAT`, `ATGC → GCAT`, `A → T`, `T → A`, `G → C`, `C → G`, `AAAA → TTTT`, `atgc → GCAT`, `aTgC → GCAT`, `ATGCAT → ATGCAT` ve `"" → ""`. Fonksiyonun dönüş değeri `str` olmalı ve ters komplement iki kez uygulandığında dizi büyük harfli özgün hâline dönmelidir.
+
 ## Ödev 2 — DNA dizilerinde mutasyon tanımı
 
 **Bireysel ödev.**
@@ -80,7 +94,7 @@ Hizalanmış iki DNA dizisini karşılaştırarak nükleotid değişimlerini bel
 
 ![Nükleotid değişimleri](images/mutasyon-tanimi.svg)
 
-`mutasyon_tanimi.py` dosyasında `detect_mutations(reference, sample)` fonksiyonunu yazınız. Her değişimi `position`, `reference` ve `alternate` anahtarlarına sahip bir sözlük olarak kaydediniz. Sonuç, pozisyona göre artan sırada bir liste olmalıdır. Pozisyonlar 1'den başlar. Küçük harfleri kabul ediniz ve sonuçtaki nükleotidleri büyük harfle döndürünüz. Yalnızca A, T, G, C içeren girdiler kullanılacaktır. Eşit olmayan uzunluklar için `None`, aynı diziler için (boş diziler dahil) `[]` döndürünüz.
+`2_mutasyon_tanimi.py` dosyasında `detect_mutations(reference, sample)` fonksiyonunu yazınız. Her değişimi `position`, `reference` ve `alternate` anahtarlarına sahip bir sözlük olarak kaydediniz. Sonuç, pozisyona göre artan sırada bir liste olmalıdır. Pozisyonlar 1'den başlar. Küçük harfleri kabul ediniz ve sonuçtaki nükleotidleri büyük harfle döndürünüz. Yalnızca A, T, G, C içeren girdiler kullanılacaktır. Eşit olmayan uzunluklar için `None`, aynı diziler için (boş diziler dahil) `[]` döndürünüz.
 
 ```python
 detect_mutations("ATGCTA", "ATACTG")
@@ -100,6 +114,20 @@ detect_mutations("ATGCTA", "ATACTG")
 
 Bu uygulama yalnızca hizalanmış dizilerdeki nükleotid değişimlerini inceler; indel tespiti veya dizi hizalama yapmaz.
 
+### Başarılı kontrol çıktısı
+
+```bash
+rsg-check ders-01 mutasyon_tanimi
+```
+
+Doğru bir çözümde tüm mutasyon testleri `PASSED` görünür ve özet 7 testin geçtiğini gösterir:
+
+```text
+7 passed
+```
+
+Beklenen dönüşler arasında aynı diziler için `[]`, eşit olmayan uzunluklar için `None`, küçük veya karışık harfli girdilerde büyük harfli sonuçlar, bireysel değişimler için `position`, `reference`, `alternate` anahtarlarını taşıyan sözlükler ve pozisyona göre artan sıralama bulunur.
+
 ## Ödev 3 — RNA translasyonu
 
 **Bireysel ödev.**
@@ -108,7 +136,7 @@ RNA dizisini standart genetik kodu kullanarak amino asit dizisine çeviriniz.
 
 ![RNA translasyonu](images/rna-translasyon.svg)
 
-`rna_translasyon.py` dosyasında `translate_rna(sequence)` fonksiyonunu yazınız. İlk nükleotidden başlayarak üçlü kodonları okuyunuz. Okuma çerçevesinin önceden belirlendiğini varsayınız; AUG aramanız gerekmez. Tek harfli amino asit kodlarını string olarak döndürünüz. İlk dur kodonunda durunuz ve dur kodonunu sonuca eklemeyiniz. Sondaki eksik kodonları yok sayınız. Küçük harfleri kabul ediniz. Boş girdi için boş string döndürünüz. Yalnızca A, U, G, C içeren girdiler kullanılacaktır.
+`3_rna_translasyon.py` dosyasında `translate_rna(sequence)` fonksiyonunu yazınız. İlk nükleotidden başlayarak üçlü kodonları okuyunuz. Okuma çerçevesinin önceden belirlendiğini varsayınız; AUG aramanız gerekmez. Tek harfli amino asit kodlarını string olarak döndürünüz. İlk dur kodonunda durunuz ve dur kodonunu sonuca eklemeyiniz. Sondaki eksik kodonları yok sayınız. Küçük harfleri kabul ediniz. Boş girdi için boş string döndürünüz. Yalnızca A, U, G, C içeren girdiler kullanılacaktır.
 
 Standart genetik kod sözlüğü (dur kodonları `*` ile gösterilmiştir):
 
@@ -144,9 +172,28 @@ CODON_TABLE = {
 | `"UAA"` | `""` |
 | `""` | `""` |
 
+### Başarılı kontrol çıktısı
+
+```bash
+rsg-check ders-01 rna_translasyon
+```
+
+Doğru bir çözümde tüm kodon, dur kodonu, küçük harf, eksik kodon ve boş dizi testleri `PASSED` görünür ve özet 71 testin geçtiğini gösterir:
+
+```text
+71 passed
+```
+
+Örnek beklenen dönüşler: `AUGGCU → "MA"`, `AUGUAGGCU → "M"`, `AUGUGA → "M"`, `AUGGC → "M"`, `auggcu → "MA"`, `GCU → "A"`, `UAA → ""` ve `"" → ""`. Ayrıca standart genetik koddaki 61 sense kodonunun her biri bağımsız olarak kontrol edilir.
+
 ## Ödevlerin kontrolü ve teslimi
 
-> **Not:** `rsg-check` otomatik değerlendirme aracı henüz mevcut değildir. Paket geliştirildikten ve yayımlandıktan sonra aşağıdaki komutlar kullanılabilecektir. Şu anda bu komutları çalıştırmayınız.
+`rsg-check` paketini kurduktan sonra komutları kişisel ödev deponuzun kök dizininden çalıştırınız:
+
+```bash
+python -m pip install --upgrade \
+  "git+https://github.com/RSG-Turkiye/uygulamali-biyoinformatik.git#subdirectory=assessment"
+```
 
 Kişisel deponuzun `ders-01/` klasöründe:
 
@@ -156,6 +203,16 @@ rsg-check ders-01 mutasyon_tanimi
 rsg-check ders-01 rna_translasyon
 ```
 
-Tüm ödevleri kontrol etmek için ileride `rsg-check ders-01` komutu kullanılacaktır. Fonksiyonlar sonuçları `return` ile döndürmelidir. Kullanıcı girdisi ve ekrana yazdırma işlemlerini `main()` içinde tutunuz; dosya içe aktarıldığında bu işlemler çalışmamalıdır.
+Dosya adlarındaki numaralar komutlarda kullanılmaz; komutlar ödev tanımlayıcılarını kullanır. Örneğin `ters_kompliment` komutu `1_ters_kompliment.py` dosyasını kontrol eder. Tüm ödevleri kontrol etmek için `rsg-check ders-01` komutunu kullanınız. Fonksiyonlar sonuçları `return` ile döndürmelidir. Kullanıcı girdisi ve ekrana yazdırma işlemlerini `main()` içinde tutunuz; dosya içe aktarıldığında bu işlemler çalışmamalıdır.
+
+Başarılı bir kontrolde her test ayrı satırda `PASSED` durumuyla görünür:
+
+```text
+test_reverse_complement[ATGCCG-CGGCAT] PASSED
+test_reverse_complement[atgc-GCAT] PASSED
+12 passed
+```
+
+`FAILED` ilgili davranışın beklenen sonuçla uyuşmadığını gösterir. `Dosya bulunamadı` mesajı dosya adının veya klasör yolunun yanlış olduğunu; `Gerekli fonksiyon bulunamadı` mesajı ise fonksiyon adının veya tanımının eksik olduğunu gösterir.
 
 Başarılı testlerin ekran görüntülerini kişisel deponuzdaki `ders-01/images/` klasörüne kaydediniz. `ders-01/README.md` dosyasında kaynak kodlara ve ekran görüntülerine bağlantı veriniz, çözüm yaklaşımınızı kısaca açıklayınız. Ardından değişikliklerinizi GitHub'a gönderiniz.
