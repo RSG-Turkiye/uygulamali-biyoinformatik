@@ -16,7 +16,7 @@ def main(argv=None):
             stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(prog="rsg-check", description="Ders 1 ödevlerini kontrol eder.")
     parser.add_argument("--version", action="version", version=__version__)
-    parser.add_argument("directory", nargs="?", help="Ödev klasörü (ör. ders-01)")
+    parser.add_argument("directory", nargs="?", help="Ödev klasörü (ör. 01-Hafta)")
     parser.add_argument("assignment", nargs="?", choices=sorted(ASSIGNMENTS), help="İsteğe bağlı ödev adı")
     args = parser.parse_args(argv)
     if not args.directory:

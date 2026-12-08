@@ -10,7 +10,7 @@ Bu klasördeki ödevler, öğrencilerin kendi ödev depolarında çalıştırmas
 
 ```text
 uygulamali-biyoinformatik-odevleri/
-├── ders-01/
+├── 01-Hafta/
 │   ├── images/
 │   ├── 2_mutasyon_tanimi.py
 │   ├── README.md
@@ -23,13 +23,13 @@ uygulamali-biyoinformatik-odevleri/
 
 ## Dosya ve klasörlerin amacı
 
-- `ders-01/`: Ders 1 ödevlerine ait dosyalar.
-- `ders-01/images/`: Ödev açıklamalarında kullanılacak görseller.
+- `01-Hafta/`: Ders 1 ödevlerine ait dosyalar.
+- `01-Hafta/images/`: Ödev açıklamalarında kullanılacak görseller.
 - `2_mutasyon_tanimi.py`: Mutasyon tanımlama ödevi için Python betiği.
 - `3_rna_translasyon.py`: RNA dizisini amino asit dizisine çevirme ödevi için Python betiği.
 - `1_ters_kompliment.py`: DNA dizisinin ters komplementini bulma ödevi için Python betiği.
 - `4_gc_orani.py`: DNA dizisinin GC oranını hesaplama ödevi için Python betiği.
-- `ders-01/README.md`: Ders 1 ödevlerinin açıklaması ve çalışma yönergeleri.
+- `01-Hafta/README.md`: Ders 1 ödevlerinin açıklaması ve çalışma yönergeleri.
 - Kök `README.md`: Kişisel ödev deposunun genel açıklaması.
 - `uygulamali-biyoinformatik-odevleri.code-workspace`: Depoyu VS Code ile açmak için çalışma alanı dosyası.
 
@@ -77,7 +77,7 @@ DNA'nın iki zinciri antiparaleldir. A ile T, G ile C eşleşir. Bir dizinin ter
 ### Başarılı kontrol çıktısı
 
 ```bash
-rsg-check ders-01 ters_kompliment
+rsg-check 01-Hafta ters_kompliment
 ```
 
 Doğru bir çözümde ters komplement testi için tüm test satırları `PASSED` görünür ve özet yaklaşık olarak şöyle biter:
@@ -119,7 +119,7 @@ Bu uygulama yalnızca hizalanmış dizilerdeki nükleotid değişimlerini incele
 ### Başarılı kontrol çıktısı
 
 ```bash
-rsg-check ders-01 mutasyon_tanimi
+rsg-check 01-Hafta mutasyon_tanimi
 ```
 
 Doğru bir çözümde tüm mutasyon testleri `PASSED` görünür ve özet 7 testin geçtiğini gösterir:
@@ -177,7 +177,7 @@ CODON_TABLE = {
 ### Başarılı kontrol çıktısı
 
 ```bash
-rsg-check ders-01 rna_translasyon
+rsg-check 01-Hafta rna_translasyon
 ```
 
 Doğru bir çözümde tüm kodon, dur kodonu, küçük harf, eksik kodon ve boş dizi testleri `PASSED` görünür ve özet 71 testin geçtiğini gösterir:
@@ -211,7 +211,7 @@ GC oranı = (G ve C nükleotidlerinin sayısı / toplam nükleotid sayısı) × 
 Örnek kontrol komutu:
 
 ```bash
-rsg-check ders-01 gc_orani
+rsg-check 01-Hafta gc_orani
 ```
 
 ## Ödevlerin kontrolü ve teslimi
@@ -223,16 +223,16 @@ python -m pip install --upgrade \
   "git+https://github.com/RSG-Turkiye/uygulamali-biyoinformatik.git#subdirectory=assessment"
 ```
 
-Kişisel deponuzun `ders-01/` klasöründe:
+Kişisel deponuzun `01-Hafta/` klasöründe:
 
 ```bash
-rsg-check ders-01 ters_kompliment
-rsg-check ders-01 mutasyon_tanimi
-rsg-check ders-01 rna_translasyon
-rsg-check ders-01 gc_orani
+rsg-check 01-Hafta ters_kompliment
+rsg-check 01-Hafta mutasyon_tanimi
+rsg-check 01-Hafta rna_translasyon
+rsg-check 01-Hafta gc_orani
 ```
 
-Dosya adlarındaki numaralar komutlarda kullanılmaz; komutlar ödev tanımlayıcılarını kullanır. Örneğin `ters_kompliment` komutu `1_ters_kompliment.py` dosyasını kontrol eder. Tüm ödevleri kontrol etmek için `rsg-check ders-01` komutunu kullanınız. Fonksiyonlar sonuçları `return` ile döndürmelidir. Kullanıcı girdisi ve ekrana yazdırma işlemlerini `main()` içinde tutunuz; dosya içe aktarıldığında bu işlemler çalışmamalıdır.
+Dosya adlarındaki numaralar komutlarda kullanılmaz; komutlar ödev tanımlayıcılarını kullanır. Örneğin `ters_kompliment` komutu `1_ters_kompliment.py` dosyasını kontrol eder. Tüm ödevleri kontrol etmek için `rsg-check 01-Hafta` komutunu kullanınız. Fonksiyonlar sonuçları `return` ile döndürmelidir. Kullanıcı girdisi ve ekrana yazdırma işlemlerini `main()` içinde tutunuz; dosya içe aktarıldığında bu işlemler çalışmamalıdır.
 
 Başarılı bir kontrolde her test ayrı satırda `PASSED` durumuyla görünür:
 
@@ -244,5 +244,5 @@ test_reverse_complement[atgc-GCAT] PASSED
 
 `FAILED` ilgili davranışın beklenen sonuçla uyuşmadığını gösterir. `Dosya bulunamadı` mesajı dosya adının veya klasör yolunun yanlış olduğunu; `Gerekli fonksiyon bulunamadı` mesajı ise fonksiyon adının veya tanımının eksik olduğunu gösterir.
 
-Başarılı testlerin ekran görüntülerini kişisel deponuzdaki `ders-01/images/` klasörüne kaydediniz. `ders-01/README.md` dosyasında kaynak kodlara ve ekran görüntülerine bağlantı veriniz, çözüm yaklaşımınızı kısaca açıklayınız. Ardından değişikliklerinizi GitHub'a gönderiniz.
+Başarılı testlerin ekran görüntülerini kişisel deponuzdaki `01-Hafta/images/` klasörüne kaydediniz. `01-Hafta/README.md` dosyasında kaynak kodlara ve ekran görüntülerine bağlantı veriniz, çözüm yaklaşımınızı kısaca açıklayınız. Ardından değişikliklerinizi GitHub'a gönderiniz.
 

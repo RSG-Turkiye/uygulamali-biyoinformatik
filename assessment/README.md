@@ -10,17 +10,17 @@ Yayımlanmış paketi kurmak için:
 python -m pip install "git+https://github.com/RSG-Turkiye/uygulamali-biyoinformatik.git#subdirectory=assessment"
 ```
 
-Güncellemek için aynı komutu `--upgrade` ile çalıştırın. Katılımcının beklenen çalışma dizini `ders-01/` klasörüdür:
+Güncellemek için aynı komutu `--upgrade` ile çalıştırın. Katılımcının beklenen çalışma dizini `01-Hafta/` klasörüdür:
 
 ```bash
-rsg-check ders-01
-rsg-check ders-01 ters_kompliment
-rsg-check ders-01 mutasyon_tanimi
-rsg-check ders-01 rna_translasyon
-rsg-check ders-01 gc_orani
+rsg-check 01-Hafta
+rsg-check 01-Hafta ters_kompliment
+rsg-check 01-Hafta mutasyon_tanimi
+rsg-check 01-Hafta rna_translasyon
+rsg-check 01-Hafta gc_orani
 ```
 
-Araç, `ders-01/` içindeki `1_ters_kompliment.py`, `2_mutasyon_tanimi.py` ve `3_rna_translasyon.py` dosyalarını doğrudan yükler; kurs deposunu veya kişisel çözüm deposunu içe aktarmaz. Fonksiyon adları sırasıyla `reverse_complement`, `detect_mutations` ve `translate_rna` olarak kalır. Yeni dersler için ödev tanımı ve test modülleri eklenebilir; CLI yapısını değiştirmek gerekmez.
+Araç, `01-Hafta/` içindeki `1_ters_kompliment.py`, `2_mutasyon_tanimi.py`, `3_rna_translasyon.py` ve `4_gc_orani.py` dosyalarını doğrudan yükler; kurs deposunu veya kişisel çözüm deposunu içe aktarmaz. Fonksiyon adları sırasıyla `reverse_complement`, `detect_mutations`, `translate_rna` ve `calculate_gc_content` olarak kalır. Yeni dersler için ödev tanımı ve test modülleri eklenebilir; CLI yapısını değiştirmek gerekmez.
 
 Geliştiriciler `python -m pytest assessment/tests` ile altyapı testlerini çalıştırabilir. GitHub Actions paket derleme, kurulum, testleri ve geçici katılımcı klasörü kontrolünü Ubuntu, macOS ve Windows üzerinde doğrular.
 
