@@ -23,6 +23,8 @@ def main(argv=None):
         return 2
     selected = [args.assignment] if args.assignment else list(ASSIGNMENTS)
     env = os.environ.copy()
+    # Keep Turkish diagnostics readable on Windows runners using cp1252.
+    env["PYTHONUTF8"] = "1"
     env["RSG_CHECK_PARTICIPANT_DIR"] = str(directory)
     env["RSG_CHECK_ASSIGNMENTS"] = ",".join(selected)
     test_dir = Path(__file__).parent / "tests"

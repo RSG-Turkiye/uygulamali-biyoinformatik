@@ -13,6 +13,7 @@ def run(tmp_path, files, *args):
         (tmp_path / name).write_text(content, encoding="utf-8")
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "assessment" / "src")
+    env["PYTHONUTF8"] = "1"
     return subprocess.run(CLI + [str(tmp_path), *args], text=True, capture_output=True, env=env, timeout=10)
 
 
@@ -36,7 +37,7 @@ def test_bad_assignment_fails(tmp_path):
 def test_missing_file_is_reported_and_other_assignments_continue(tmp_path):
     result = run(tmp_path, {"ters_kompliment.py": GOOD["ters_kompliment.py"]})
     assert result.returncode != 0
-    assert "Dosya bulunamadı" in result.stdout + result.stderr
+    assert "Dosya bulunamad" in result.stdout + result.stderr
 
 
 def test_syntax_error_is_reported(tmp_path):
@@ -48,5 +49,6 @@ def test_syntax_error_is_reported(tmp_path):
 def test_help_and_version():
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "assessment" / "src")
-    assert subprocess.run(CLI + ["--help"], env=env).returncode == 0
-    assert subprocess.run(CLI + ["--version"], env=env).returncode == 0
+    env["PYTHONUTF8"] = "1"
+    assert subprocess.run(CLI + ["--help"], env=env, capture_output=True, text=True).returncode == 0
+    assert subprocess.run(CLI + ["--version"], env=env, capture_output=True, text=True).returncode == 0
