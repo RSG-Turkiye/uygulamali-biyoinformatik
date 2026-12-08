@@ -55,6 +55,12 @@ tree -L 5
 - **`if __name__ == "__main__":`:** `main()` fonksiyonunu yalnızca dosya doğrudan çalıştırıldığında çağırır; dosya içe aktarıldığında bu işlemler kendiliğinden çalışmaz.
 - **`return` ve `print()`:** Fonksiyonlar analiz sonucunu `return` ile çağıran koda vermelidir. `print()` yalnızca sonucu ekrana gösterir; bir değeri geri döndürmez.
 
+### Bu ders için kodlama yaklaşımı
+
+Bu ilk ödevlerde algoritmanın adımlarını açıkça görebilmek için temel Python yapılarını kullanınız. Özellikle karakterleri ve dizileri `for` veya `while` döngüleriyle tek tek işleyiniz. Sözlükler, koşullar, `range()`, `.upper()`, `len()`, `append()` ve temel string dilimleme kullanılabilir.
+
+`str.maketrans()`, `.translate()`, liste üreteçleri, `zip()`, `enumerate()`, `map()`, `filter()` ve benzeri daha özelleşmiş veya kısa yazım sağlayan araçları bu ödevlerde kullanmayınız. Bu yaklaşım daha uzun kod üretebilir; amaç, algoritmanın her adımını görünür kılmaktır. Daha kısa ve özelleşmiş çözümler ilerleyen derslerde ele alınacaktır.
+
 ## Ödev 1 — DNA dizisinin ters komplementi
 
 **Derste birlikte çözülecek örnek.**
