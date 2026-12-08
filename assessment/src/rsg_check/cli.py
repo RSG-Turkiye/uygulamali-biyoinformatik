@@ -9,6 +9,11 @@ from .loader import ASSIGNMENTS
 
 
 def main(argv=None):
+    # GitHub-hosted Windows runners may expose stdout as cp1252. Configure
+    # UTF-8 before argparse prints Turkish help or error messages.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(prog="rsg-check", description="Ders 1 ödevlerini kontrol eder.")
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("directory", nargs="?", help="Ödev klasörü (ör. ders-01)")
