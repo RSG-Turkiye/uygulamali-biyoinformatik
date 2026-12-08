@@ -21,6 +21,7 @@ GOOD = {
     "1_ters_kompliment.py": "def reverse_complement(s): return s.upper().translate(str.maketrans('ATGC','TACG'))[::-1]\n",
     "2_mutasyon_tanimi.py": "def detect_mutations(a,b):\n    if len(a)!=len(b): return None\n    return [{'position':i+1,'reference':x.upper(),'alternate':y.upper()} for i,(x,y) in enumerate(zip(a,b)) if x.upper()!=y.upper()]\n",
     "3_rna_translasyon.py": "T={'AUG':'M','GCU':'A','UAA':'*'}\ndef translate_rna(s):\n    out=''\n    for i in range(0,len(s)-2,3):\n        x=T[s[i:i+3].upper()]\n        if x=='*': break\n        out+=x\n    return out\n",
+    "4_gc_orani.py": "def calculate_gc_content(s): return float(sum(base in 'GC' for base in s.upper()) / len(s) * 100) if s else 0.0\n",
 }
 
 

@@ -15,7 +15,8 @@ uygulamali-biyoinformatik-odevleri/
 │   ├── 2_mutasyon_tanimi.py
 │   ├── README.md
 │   ├── 3_rna_translasyon.py
-│   └── 1_ters_kompliment.py
+│   ├── 1_ters_kompliment.py
+│   └── 4_gc_orani.py
 ├── README.md
 └── uygulamali-biyoinformatik-odevleri.code-workspace
 ```
@@ -27,6 +28,7 @@ uygulamali-biyoinformatik-odevleri/
 - `2_mutasyon_tanimi.py`: Mutasyon tanımlama ödevi için Python betiği.
 - `3_rna_translasyon.py`: RNA dizisini amino asit dizisine çevirme ödevi için Python betiği.
 - `1_ters_kompliment.py`: DNA dizisinin ters komplementini bulma ödevi için Python betiği.
+- `4_gc_orani.py`: DNA dizisinin GC oranını hesaplama ödevi için Python betiği.
 - `ders-01/README.md`: Ders 1 ödevlerinin açıklaması ve çalışma yönergeleri.
 - Kök `README.md`: Kişisel ödev deposunun genel açıklaması.
 - `uygulamali-biyoinformatik-odevleri.code-workspace`: Depoyu VS Code ile açmak için çalışma alanı dosyası.
@@ -186,6 +188,32 @@ Doğru bir çözümde tüm kodon, dur kodonu, küçük harf, eksik kodon ve boş
 
 Örnek beklenen dönüşler: `AUGGCU → "MA"`, `AUGUAGGCU → "M"`, `AUGUGA → "M"`, `AUGGC → "M"`, `auggcu → "MA"`, `GCU → "A"`, `UAA → ""` ve `"" → ""`. Ayrıca standart genetik koddaki 61 sense kodonunun her biri bağımsız olarak kontrol edilir.
 
+## Ödev 4 — GC oranı
+
+**Derste birlikte çözülecek örnek.**
+
+![GC oranı](images/gc-orani.svg)
+
+DNA dizisindeki G ve C nükleotidlerinin toplam nükleotid sayısına oranını yüzde olarak hesaplayınız. `4_gc_orani.py` dosyasında `calculate_gc_content(sequence)` fonksiyonunu yazınız. Küçük harfleri kabul ediniz, sonucu `float` olarak döndürünüz ve boş dizi için `0.0` döndürünüz.
+
+```text
+GC oranı = (G ve C nükleotidlerinin sayısı / toplam nükleotid sayısı) × 100
+```
+
+| Girdi | Beklenen dönüş değeri |
+|---|---:|
+| `"ATGC"` | `50.0` |
+| `"GGCC"` | `100.0` |
+| `"ATAT"` | `0.0` |
+| `"atgc"` | `50.0` |
+| `""` | `0.0` |
+
+Örnek kontrol komutu:
+
+```bash
+rsg-check ders-01 gc_orani
+```
+
 ## Ödevlerin kontrolü ve teslimi
 
 `rsg-check` paketini kurduktan sonra komutları kişisel ödev deponuzun kök dizininden çalıştırınız:
@@ -201,6 +229,7 @@ Kişisel deponuzun `ders-01/` klasöründe:
 rsg-check ders-01 ters_kompliment
 rsg-check ders-01 mutasyon_tanimi
 rsg-check ders-01 rna_translasyon
+rsg-check ders-01 gc_orani
 ```
 
 Dosya adlarındaki numaralar komutlarda kullanılmaz; komutlar ödev tanımlayıcılarını kullanır. Örneğin `ters_kompliment` komutu `1_ters_kompliment.py` dosyasını kontrol eder. Tüm ödevleri kontrol etmek için `rsg-check ders-01` komutunu kullanınız. Fonksiyonlar sonuçları `return` ile döndürmelidir. Kullanıcı girdisi ve ekrana yazdırma işlemlerini `main()` içinde tutunuz; dosya içe aktarıldığında bu işlemler çalışmamalıdır.
@@ -216,3 +245,4 @@ test_reverse_complement[atgc-GCAT] PASSED
 `FAILED` ilgili davranışın beklenen sonuçla uyuşmadığını gösterir. `Dosya bulunamadı` mesajı dosya adının veya klasör yolunun yanlış olduğunu; `Gerekli fonksiyon bulunamadı` mesajı ise fonksiyon adının veya tanımının eksik olduğunu gösterir.
 
 Başarılı testlerin ekran görüntülerini kişisel deponuzdaki `ders-01/images/` klasörüne kaydediniz. `ders-01/README.md` dosyasında kaynak kodlara ve ekran görüntülerine bağlantı veriniz, çözüm yaklaşımınızı kısaca açıklayınız. Ardından değişikliklerinizi GitHub'a gönderiniz.
+
