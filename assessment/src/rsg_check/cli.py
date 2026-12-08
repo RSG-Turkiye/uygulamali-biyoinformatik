@@ -40,7 +40,7 @@ def main(argv=None):
         sys.executable,
         "-m",
         "pytest",
-        "-q",
+        "-v",
         "--tb=short",
         *(str(test_files[name]) for name in selected),
     ]
