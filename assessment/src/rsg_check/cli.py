@@ -33,7 +33,17 @@ def main(argv=None):
     env["RSG_CHECK_PARTICIPANT_DIR"] = str(directory)
     env["RSG_CHECK_ASSIGNMENTS"] = ",".join(selected)
     test_dir = Path(__file__).parent / "tests"
-    command = [sys.executable, "-m", "pytest", "-q", str(test_dir), "--tb=short"]
+    test_files = {
+        name: test_dir / f"test_{name}.py" for name in ASSIGNMENTS
+    }
+    command = [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        *(str(test_files[name]) for name in selected),
+    ]
     print(f"Ders 1 kontrolü: {directory}")
     try:
         result = subprocess.run(command, env=env, text=True, timeout=30)

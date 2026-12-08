@@ -17,3 +17,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 rsg_check = ["tests/*.py"]
+
+[tool.pytest.ini_options]
+markers = [
+    "assignment(name): tests belonging to a course assignment",
+]
