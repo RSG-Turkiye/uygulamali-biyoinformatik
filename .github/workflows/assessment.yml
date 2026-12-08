@@ -1,0 +1,27 @@
+name: Assessment package
+on:
+  push:
+    paths: ["assessment/**", ".github/workflows/assessment.yml"]
+  pull_request:
+    paths: ["assessment/**", ".github/workflows/assessment.yml"]
+  workflow_dispatch:
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: ${{ matrix.python }}}
+      - run: python -m pip install build
+      - run: python -m build assessment
+      - run: python -m pip install assessment/dist/*.whl
+        shell: bash
+      - run: python -m pytest assessment/tests
+      - run: rsg-check --help
+      - run: rsg-check --version
+      - run: python -c "import rsg_check.tests.test_rna_translasyon"
+      - run: python -c "import tempfile, pathlib; p=pathlib.Path(tempfile.mkdtemp()); (p/'rna_translasyon.py').write_text('def translate_rna(s): return \"\"'); raise SystemExit(0)"

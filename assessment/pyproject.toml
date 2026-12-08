@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsg-check"
+version = "0.1.0"
+description = "ISCB RSG Türkiye homework assessment tool"
+requires-python = ">=3.9"
+dependencies = ["pytest>=7.0"]
+
+[project.scripts]
+rsg-check = "rsg_check.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rsg_check = ["tests/*.py"]

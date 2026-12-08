@@ -1,0 +1,2 @@
+[console_scripts]
+rsg-check = rsg_check.cli:main
