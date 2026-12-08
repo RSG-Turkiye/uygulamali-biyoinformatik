@@ -8,12 +8,12 @@ pytestmark = pytest.mark.assignment("ters_kompliment")
     ("G", "C"), ("C", "G"), ("AAAA", "TTTT"), ("atgc", "GCAT"),
     ("aTgC", "GCAT"), ("ATGCAT", "ATGCAT"), ("", ""),
 ])
-def test_reverse_complement(function, sequence, expected):
-    result = function(sequence)
-    assert isinstance(result, str)
-    assert result == expected
+def test_ters_kompliment(function, sequence, expected):
+    sonuc = function(sequence)
+    assert isinstance(sonuc, str)
+    assert sonuc == expected
 
 
-def test_reverse_complement_is_involution(function):
-    sequence = "aTGCcGTA"
-    assert function(function(sequence)) == sequence.upper()
+def test_ters_kompliment_iki_kez(function):
+    dizi = "aTGCcGTA"
+    assert function(function(dizi)) == dizi.upper()

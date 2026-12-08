@@ -63,7 +63,7 @@ DNA'nın iki zinciri antiparaleldir. A ile T, G ile C eşleşir. Bir dizinin ter
 
 ![DNA ters komplementi](images/ters-komplement.svg)
 
-`1_ters_kompliment.py` dosyasında `reverse_complement(sequence)` fonksiyonunu yazınız. Girdi yalnızca A, T, G ve C karakterlerinden oluşur; küçük harfler de kabul edilir. Sonuç büyük harfli bir string olmalıdır. Boş girdi için boş string döndürünüz.
+`1_ters_kompliment.py` dosyasında `ters_kompliment(dizi)` fonksiyonunu yazınız. Girdi yalnızca A, T, G ve C karakterlerinden oluşur; küçük harfler de kabul edilir. Sonuç büyük harfli bir string olmalıdır. Boş girdi için boş string döndürünüz.
 
 | Girdi | Beklenen dönüş değeri |
 |---|---|
@@ -96,21 +96,21 @@ Hizalanmış iki DNA dizisini karşılaştırarak nükleotid değişimlerini bel
 
 ![Nükleotid değişimleri](images/mutasyon-tanimi.svg)
 
-`2_mutasyon_tanimi.py` dosyasında `detect_mutations(reference, sample)` fonksiyonunu yazınız. Her değişimi `position`, `reference` ve `alternate` anahtarlarına sahip bir sözlük olarak kaydediniz. Sonuç, pozisyona göre artan sırada bir liste olmalıdır. Pozisyonlar 1'den başlar. Küçük harfleri kabul ediniz ve sonuçtaki nükleotidleri büyük harfle döndürünüz. Yalnızca A, T, G, C içeren girdiler kullanılacaktır. Eşit olmayan uzunluklar için `None`, aynı diziler için (boş diziler dahil) `[]` döndürünüz.
+`2_mutasyon_tanimi.py` dosyasında `mutasyonlari_belirle(referans, ornek)` fonksiyonunu yazınız. Her değişimi `konum`, `referans` ve `alternatif` anahtarlarına sahip bir sözlük olarak kaydediniz. Sonuç, pozisyona göre artan sırada bir liste olmalıdır. Pozisyonlar 1'den başlar. Küçük harfleri kabul ediniz ve sonuçtaki nükleotidleri büyük harfle döndürünüz. Yalnızca A, T, G, C içeren girdiler kullanılacaktır. Eşit olmayan uzunluklar için `None`, aynı diziler için (boş diziler dahil) `[]` döndürünüz.
 
 ```python
-detect_mutations("ATGCTA", "ATACTG")
+mutasyonlari_belirle("ATGCTA", "ATACTG")
 # Beklenen dönüş değeri:
 [
-    {"position": 3, "reference": "G", "alternate": "A"},
-    {"position": 6, "reference": "A", "alternate": "G"}
+    {"konum": 3, "referans": "G", "alternatif": "A"},
+    {"konum": 6, "referans": "A", "alternatif": "G"}
 ]
 ```
 
 | Girdiler | Beklenen dönüş değeri |
 |---|---|
 | `"AT", "AT"` | `[]` |
-| `"a", "g"` | `[{"position": 1, "reference": "A", "alternate": "G"}]` |
+| `"a", "g"` | `[{"konum": 1, "referans": "A", "alternatif": "G"}]` |
 | `"AT", "A"` | `None` |
 | `"", ""` | `[]` |
 
@@ -128,7 +128,7 @@ Doğru bir çözümde tüm mutasyon testleri `PASSED` görünür ve özet 7 test
 7 passed
 ```
 
-Beklenen dönüşler arasında aynı diziler için `[]`, eşit olmayan uzunluklar için `None`, küçük veya karışık harfli girdilerde büyük harfli sonuçlar, bireysel değişimler için `position`, `reference`, `alternate` anahtarlarını taşıyan sözlükler ve pozisyona göre artan sıralama bulunur.
+Beklenen dönüşler arasında aynı diziler için `[]`, eşit olmayan uzunluklar için `None`, küçük veya karışık harfli girdilerde büyük harfli sonuçlar, bireysel değişimler için `konum`, `referans`, `alternatif` anahtarlarını taşıyan sözlükler ve pozisyona göre artan sıralama bulunur.
 
 ## Ödev 3 — RNA translasyonu
 
@@ -138,12 +138,12 @@ RNA dizisini standart genetik kodu kullanarak amino asit dizisine çeviriniz.
 
 ![RNA translasyonu](images/rna-translasyon.svg)
 
-`3_rna_translasyon.py` dosyasında `translate_rna(sequence)` fonksiyonunu yazınız. İlk nükleotidden başlayarak üçlü kodonları okuyunuz. Okuma çerçevesinin önceden belirlendiğini varsayınız; AUG aramanız gerekmez. Tek harfli amino asit kodlarını string olarak döndürünüz. İlk dur kodonunda durunuz ve dur kodonunu sonuca eklemeyiniz. Sondaki eksik kodonları yok sayınız. Küçük harfleri kabul ediniz. Boş girdi için boş string döndürünüz. Yalnızca A, U, G, C içeren girdiler kullanılacaktır.
+`3_rna_translasyon.py` dosyasında `rna_cevir(dizi)` fonksiyonunu yazınız. İlk nükleotidden başlayarak üçlü kodonları okuyunuz. Okuma çerçevesinin önceden belirlendiğini varsayınız; AUG aramanız gerekmez. Tek harfli amino asit kodlarını string olarak döndürünüz. İlk dur kodonunda durunuz ve dur kodonunu sonuca eklemeyiniz. Sondaki eksik kodonları yok sayınız. Küçük harfleri kabul ediniz. Boş girdi için boş string döndürünüz. Yalnızca A, U, G, C içeren girdiler kullanılacaktır.
 
 Standart genetik kod sözlüğü (dur kodonları `*` ile gösterilmiştir):
 
 ```python
-CODON_TABLE = {
+KODON_TABLOSU = {
     "UUU": "F", "UUC": "F", "UUA": "L", "UUG": "L",
     "UCU": "S", "UCC": "S", "UCA": "S", "UCG": "S",
     "UAU": "Y", "UAC": "Y", "UAA": "*", "UAG": "*",
@@ -194,7 +194,7 @@ Doğru bir çözümde tüm kodon, dur kodonu, küçük harf, eksik kodon ve boş
 
 ![GC oranı](images/gc-orani.svg)
 
-DNA dizisindeki G ve C nükleotidlerinin toplam nükleotid sayısına oranını yüzde olarak hesaplayınız. `4_gc_orani.py` dosyasında `calculate_gc_content(sequence)` fonksiyonunu yazınız. Küçük harfleri kabul ediniz, sonucu `float` olarak döndürünüz ve boş dizi için `0.0` döndürünüz.
+DNA dizisindeki G ve C nükleotidlerinin toplam nükleotid sayısına oranını yüzde olarak hesaplayınız. `4_gc_orani.py` dosyasında `gc_orani_hesapla(dizi)` fonksiyonunu yazınız. Küçük harfleri kabul ediniz, sonucu `float` olarak döndürünüz ve boş dizi için `0.0` döndürünüz.
 
 ```text
 GC oranı = (G ve C nükleotidlerinin sayısı / toplam nükleotid sayısı) × 100
@@ -237,8 +237,8 @@ Dosya adlarındaki numaralar komutlarda kullanılmaz; komutlar ödev tanımlayı
 Başarılı bir kontrolde her test ayrı satırda `PASSED` durumuyla görünür:
 
 ```text
-test_reverse_complement[ATGCCG-CGGCAT] PASSED
-test_reverse_complement[atgc-GCAT] PASSED
+test_ters_kompliment[ATGCCG-CGGCAT] PASSED
+test_ters_kompliment[atgc-GCAT] PASSED
 12 passed
 ```
 

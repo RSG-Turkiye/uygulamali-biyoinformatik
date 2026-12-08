@@ -18,10 +18,10 @@ def run(tmp_path, files, *args):
 
 
 GOOD = {
-    "1_ters_kompliment.py": "def reverse_complement(s): return s.upper().translate(str.maketrans('ATGC','TACG'))[::-1]\n",
-    "2_mutasyon_tanimi.py": "def detect_mutations(a,b):\n    if len(a)!=len(b): return None\n    return [{'position':i+1,'reference':x.upper(),'alternate':y.upper()} for i,(x,y) in enumerate(zip(a,b)) if x.upper()!=y.upper()]\n",
-    "3_rna_translasyon.py": "T={'AUG':'M','GCU':'A','UAA':'*'}\ndef translate_rna(s):\n    out=''\n    for i in range(0,len(s)-2,3):\n        x=T[s[i:i+3].upper()]\n        if x=='*': break\n        out+=x\n    return out\n",
-    "4_gc_orani.py": "def calculate_gc_content(s): return float(sum(base in 'GC' for base in s.upper()) / len(s) * 100) if s else 0.0\n",
+    "1_ters_kompliment.py": "def ters_kompliment(s): return s.upper().translate(str.maketrans('ATGC','TACG'))[::-1]\n",
+    "2_mutasyon_tanimi.py": "def mutasyonlari_belirle(a,b):\n    if len(a)!=len(b): return None\n    return [{'konum':i+1,'referans':x.upper(),'alternatif':y.upper()} for i,(x,y) in enumerate(zip(a,b)) if x.upper()!=y.upper()]\n",
+    "3_rna_translasyon.py": "T={'AUG':'M','GCU':'A','UAA':'*'}\ndef rna_cevir(s):\n    out=''\n    for i in range(0,len(s)-2,3):\n        x=T[s[i:i+3].upper()]\n        if x=='*': break\n        out+=x\n    return out\n",
+    "4_gc_orani.py": "def gc_orani_hesapla(s): return float(sum(base in 'GC' for base in s.upper()) / len(s) * 100) if s else 0.0\n",
 }
 
 
@@ -31,7 +31,7 @@ def test_good_assignment_passes(tmp_path):
 
 
 def test_bad_assignment_fails(tmp_path):
-    result = run(tmp_path, {"1_ters_kompliment.py": "def reverse_complement(s): return s\n"}, "ters_kompliment")
+    result = run(tmp_path, {"1_ters_kompliment.py": "def ters_kompliment(s): return s\n"}, "ters_kompliment")
     assert result.returncode != 0
 
 
@@ -42,7 +42,7 @@ def test_missing_file_is_reported_and_other_assignments_continue(tmp_path):
 
 
 def test_syntax_error_is_reported(tmp_path):
-    result = run(tmp_path, {"1_ters_kompliment.py": "def reverse_complement(:\n"}, "ters_kompliment")
+    result = run(tmp_path, {"1_ters_kompliment.py": "def ters_kompliment(:\n"}, "ters_kompliment")
     assert result.returncode != 0
     assert "SyntaxError" in result.stdout + result.stderr
 

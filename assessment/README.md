@@ -20,7 +20,7 @@ rsg-check 01-Hafta rna_translasyon
 rsg-check 01-Hafta gc_orani
 ```
 
-Araç, `01-Hafta/` içindeki `1_ters_kompliment.py`, `2_mutasyon_tanimi.py`, `3_rna_translasyon.py` ve `4_gc_orani.py` dosyalarını doğrudan yükler; kurs deposunu veya kişisel çözüm deposunu içe aktarmaz. Fonksiyon adları sırasıyla `reverse_complement`, `detect_mutations`, `translate_rna` ve `calculate_gc_content` olarak kalır. Yeni dersler için ödev tanımı ve test modülleri eklenebilir; CLI yapısını değiştirmek gerekmez.
+Araç, `01-Hafta/` içindeki `1_ters_kompliment.py`, `2_mutasyon_tanimi.py`, `3_rna_translasyon.py` ve `4_gc_orani.py` dosyalarını doğrudan yükler; kurs deposunu veya kişisel çözüm deposunu içe aktarmaz. Fonksiyon adları sırasıyla `ters_kompliment`, `mutasyonlari_belirle`, `rna_cevir` ve `gc_orani_hesapla` olarak kullanılmalıdır. Yeni dersler için ödev tanımı ve test modülleri eklenebilir; CLI yapısını değiştirmek gerekmez.
 
 Geliştiriciler `python -m pytest assessment/tests` ile altyapı testlerini çalıştırabilir. GitHub Actions paket derleme, kurulum, testleri ve geçici katılımcı klasörü kontrolünü Ubuntu, macOS ve Windows üzerinde doğrular.
 
