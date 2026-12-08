@@ -45,8 +45,8 @@ jobs:
         run: |
           temp_dir="$(mktemp -d)"
           cat > "$temp_dir/1_ters_kompliment.py" <<'PY'
-          def reverse_complement(sequence):
-              return sequence.upper().translate(
+          def ters_kompliment(dizi):
+              return dizi.upper().translate(
                   str.maketrans("ATGC", "TACG")
               )[::-1]
           PY
