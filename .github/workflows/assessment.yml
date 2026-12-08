@@ -1,9 +1,15 @@
 name: Assessment package
 on:
   push:
-    paths: ["assessment/**", ".github/workflows/assessment.yml"]
+    paths:
+      - "assessment/**"
+      - ".github/workflows/assessment.yml"
+      - ".gitattributes"
   pull_request:
-    paths: ["assessment/**", ".github/workflows/assessment.yml"]
+    paths:
+      - "assessment/**"
+      - ".github/workflows/assessment.yml"
+      - ".gitattributes"
   workflow_dispatch:
 jobs:
   test:
@@ -13,15 +19,35 @@ jobs:
         python: ["3.11"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: ${{ matrix.python }}}
-      - run: python -m pip install build
-      - run: python -m build assessment
-      - run: python -m pip install assessment/dist/*.whl
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install build tools
+        run: python -m pip install --upgrade pip build
+      - name: Build package
+        run: python -m build assessment
+      - name: Install built package
+        run: python -m pip install assessment/dist/*.whl
         shell: bash
-      - run: python -m pytest assessment/tests
-      - run: rsg-check --help
-      - run: rsg-check --version
-      - run: python -c "import rsg_check.tests.test_rna_translasyon"
-      - run: python -c "import tempfile, pathlib; p=pathlib.Path(tempfile.mkdtemp()); (p/'rna_translasyon.py').write_text('def translate_rna(s): return \"\"'); raise SystemExit(0)"
+      - name: Run infrastructure tests
+        run: python -m pytest assessment/tests -v
+      - name: Verify CLI help
+        run: rsg-check --help
+      - name: Verify CLI version
+        run: rsg-check --version
+      - name: Verify bundled tests
+        run: python -c "import rsg_check.tests.test_rna_translasyon"
+      - name: Verify external participant directory
+        shell: bash
+        run: |
+          temp_dir="$(mktemp -d)"
+          cat > "$temp_dir/ters_kompliment.py" <<'PY'
+          def reverse_complement(sequence):
+              return sequence.upper().translate(
+                  str.maketrans("ATGC", "TACG")
+              )[::-1]
+          PY
+          rsg-check "$temp_dir" ters_kompliment
