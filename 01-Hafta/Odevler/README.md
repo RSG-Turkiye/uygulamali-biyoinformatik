@@ -42,3 +42,120 @@ tree -L 5
 ```
 
 Çıktınız yukarıdaki yapıyla aynı olmalı; dosya adlarında Türkçe karakter veya boşluk kullanmayın.
+
+## Kod dosyalarının temel yapısı
+
+Ödev dosyalarınızda aşağıdaki Python yapısını kullanınız:
+
+- **Shebang:** `#!/usr/bin/env python3` satırı, dosyanın Python 3 ile çalıştırılacağını belirtir.
+- **Modül docstring'i:** Dosyanın en üstündeki üç tırnaklı açıklama, modülün amacını belirtir.
+- **`main()`:** Kullanıcı girdisi alma ve ekrana yazdırma gibi çalıştırma işlemlerini bu fonksiyon içinde tutunuz.
+- **`if __name__ == "__main__":`:** `main()` fonksiyonunu yalnızca dosya doğrudan çalıştırıldığında çağırır; dosya içe aktarıldığında bu işlemler kendiliğinden çalışmaz.
+- **`return` ve `print()`:** Fonksiyonlar analiz sonucunu `return` ile çağıran koda vermelidir. `print()` yalnızca sonucu ekrana gösterir; bir değeri geri döndürmez.
+
+## Ödev 1 — DNA dizisinin ters komplementi
+
+**Derste birlikte çözülecek örnek.**
+
+DNA'nın iki zinciri antiparaleldir. A ile T, G ile C eşleşir. Bir dizinin ters komplementi, tamamlayıcı dizinin 5′ → 3′ yönünde yazılmasıyla elde edilir.
+
+![DNA ters komplementi](images/ters-komplement.svg)
+
+`ters_kompliment.py` dosyasında `reverse_complement(sequence)` fonksiyonunu yazınız. Girdi yalnızca A, T, G ve C karakterlerinden oluşur; küçük harfler de kabul edilir. Sonuç büyük harfli bir string olmalıdır. Boş girdi için boş string döndürünüz.
+
+| Girdi | Beklenen dönüş değeri |
+|---|---|
+| `"ATGCCG"` | `"CGGCAT"` |
+| `"AAAA"` | `"TTTT"` |
+| `"atgc"` | `"GCAT"` |
+| `""` | `""` |
+
+**Birlikte düşünelim:** Eşleşme kurallarını hangi veri yapısıyla temsil edebiliriz? Her nükleotidi nasıl işleyebiliriz? Dizinin yönünü nasıl tersine çevirebiliriz?
+
+## Ödev 2 — DNA dizilerinde mutasyon tanımı
+
+**Bireysel ödev.**
+
+Hizalanmış iki DNA dizisini karşılaştırarak nükleotid değişimlerini belirleyiniz.
+
+![Nükleotid değişimleri](images/mutasyon-tanimi.svg)
+
+`mutasyon_tanimi.py` dosyasında `detect_mutations(reference, sample)` fonksiyonunu yazınız. Her değişimi `position`, `reference` ve `alternate` anahtarlarına sahip bir sözlük olarak kaydediniz. Sonuç, pozisyona göre artan sırada bir liste olmalıdır. Pozisyonlar 1'den başlar. Küçük harfleri kabul ediniz ve sonuçtaki nükleotidleri büyük harfle döndürünüz. Yalnızca A, T, G, C içeren girdiler kullanılacaktır. Eşit olmayan uzunluklar için `None`, aynı diziler için (boş diziler dahil) `[]` döndürünüz.
+
+```python
+detect_mutations("ATGCTA", "ATACTG")
+# Beklenen dönüş değeri:
+[
+    {"position": 3, "reference": "G", "alternate": "A"},
+    {"position": 6, "reference": "A", "alternate": "G"}
+]
+```
+
+| Girdiler | Beklenen dönüş değeri |
+|---|---|
+| `"AT", "AT"` | `[]` |
+| `"a", "g"` | `[{"position": 1, "reference": "A", "alternate": "G"}]` |
+| `"AT", "A"` | `None` |
+| `"", ""` | `[]` |
+
+Bu uygulama yalnızca hizalanmış dizilerdeki nükleotid değişimlerini inceler; indel tespiti veya dizi hizalama yapmaz.
+
+## Ödev 3 — RNA translasyonu
+
+**Bireysel ödev.**
+
+RNA dizisini standart genetik kodu kullanarak amino asit dizisine çeviriniz.
+
+![RNA translasyonu](images/rna-translasyon.svg)
+
+`rna_translasyon.py` dosyasında `translate_rna(sequence)` fonksiyonunu yazınız. İlk nükleotidden başlayarak üçlü kodonları okuyunuz. Okuma çerçevesinin önceden belirlendiğini varsayınız; AUG aramanız gerekmez. Tek harfli amino asit kodlarını string olarak döndürünüz. İlk dur kodonunda durunuz ve dur kodonunu sonuca eklemeyiniz. Sondaki eksik kodonları yok sayınız. Küçük harfleri kabul ediniz. Boş girdi için boş string döndürünüz. Yalnızca A, U, G, C içeren girdiler kullanılacaktır.
+
+Standart genetik kod sözlüğü (dur kodonları `*` ile gösterilmiştir):
+
+```python
+CODON_TABLE = {
+    "UUU": "F", "UUC": "F", "UUA": "L", "UUG": "L",
+    "UCU": "S", "UCC": "S", "UCA": "S", "UCG": "S",
+    "UAU": "Y", "UAC": "Y", "UAA": "*", "UAG": "*",
+    "UGU": "C", "UGC": "C", "UGA": "*", "UGG": "W",
+    "CUU": "L", "CUC": "L", "CUA": "L", "CUG": "L",
+    "CCU": "P", "CCC": "P", "CCA": "P", "CCG": "P",
+    "CAU": "H", "CAC": "H", "CAA": "Q", "CAG": "Q",
+    "CGU": "R", "CGC": "R", "CGA": "R", "CGG": "R",
+    "AUU": "I", "AUC": "I", "AUA": "I", "AUG": "M",
+    "ACU": "T", "ACC": "T", "ACA": "T", "ACG": "T",
+    "AAU": "N", "AAC": "N", "AAA": "K", "AAG": "K",
+    "AGU": "S", "AGC": "S", "AGA": "R", "AGG": "R",
+    "GUU": "V", "GUC": "V", "GUA": "V", "GUG": "V",
+    "GCU": "A", "GCC": "A", "GCA": "A", "GCG": "A",
+    "GAU": "D", "GAC": "D", "GAA": "E", "GAG": "E",
+    "GGU": "G", "GGC": "G", "GGA": "G", "GGG": "G",
+}
+```
+
+| Girdi | Beklenen dönüş değeri |
+|---|---|
+| `"AUGGCUUUUUAA"` | `"MAF"` |
+| `"AUGUAGGCU"` | `"M"` |
+| `"AUGUGA"` | `"M"` |
+| `"AUGGC"` | `"M"` |
+| `"auggcu"` | `"MA"` |
+| `"GCU"` | `"A"` |
+| `"UAA"` | `""` |
+| `""` | `""` |
+
+## Ödevlerin kontrolü ve teslimi
+
+> **Not:** `rsg-check` otomatik değerlendirme aracı henüz mevcut değildir. Paket geliştirildikten ve yayımlandıktan sonra aşağıdaki komutlar kullanılabilecektir. Şu anda bu komutları çalıştırmayınız.
+
+Kişisel deponuzun `ders-01/` klasöründe:
+
+```bash
+rsg-check ders-01 ters_kompliment
+rsg-check ders-01 mutasyon_tanimi
+rsg-check ders-01 rna_translasyon
+```
+
+Tüm ödevleri kontrol etmek için ileride `rsg-check ders-01` komutu kullanılacaktır. Fonksiyonlar sonuçları `return` ile döndürmelidir. Kullanıcı girdisi ve ekrana yazdırma işlemlerini `main()` içinde tutunuz; dosya içe aktarıldığında bu işlemler çalışmamalıdır.
+
+Başarılı testlerin ekran görüntülerini kişisel deponuzdaki `ders-01/images/` klasörüne kaydediniz. `ders-01/README.md` dosyasında kaynak kodlara ve ekran görüntülerine bağlantı veriniz, çözüm yaklaşımınızı kısaca açıklayınız. Ardından değişikliklerinizi GitHub'a gönderiniz.
