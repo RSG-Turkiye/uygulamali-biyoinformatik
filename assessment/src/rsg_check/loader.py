@@ -16,7 +16,7 @@ def load_assignment(directory, assignment):
 
 
 ASSIGNMENTS = {
-    "ters_kompliment": {"file": "ters_kompliment.py", "function": "reverse_complement"},
-    "mutasyon_tanimi": {"file": "mutasyon_tanimi.py", "function": "detect_mutations"},
-    "rna_translasyon": {"file": "rna_translasyon.py", "function": "translate_rna"},
+    "ters_kompliment": {"file": "1_ters_kompliment.py", "function": "reverse_complement"},
+    "mutasyon_tanimi": {"file": "2_mutasyon_tanimi.py", "function": "detect_mutations"},
+    "rna_translasyon": {"file": "3_rna_translasyon.py", "function": "translate_rna"},
 }

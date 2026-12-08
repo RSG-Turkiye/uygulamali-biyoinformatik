@@ -19,7 +19,7 @@ rsg-check ders-01 mutasyon_tanimi
 rsg-check ders-01 rna_translasyon
 ```
 
-Araç, dosyaları doğrudan bu klasörden yükler; kurs deposunu veya kişisel çözüm deposunu içe aktarmaz. Yeni dersler için ödev tanımı ve test modülleri eklenebilir; CLI yapısını değiştirmek gerekmez.
+Araç, `ders-01/` içindeki `1_ters_kompliment.py`, `2_mutasyon_tanimi.py` ve `3_rna_translasyon.py` dosyalarını doğrudan yükler; kurs deposunu veya kişisel çözüm deposunu içe aktarmaz. Fonksiyon adları sırasıyla `reverse_complement`, `detect_mutations` ve `translate_rna` olarak kalır. Yeni dersler için ödev tanımı ve test modülleri eklenebilir; CLI yapısını değiştirmek gerekmez.
 
 Geliştiriciler `python -m pytest assessment/tests` ile altyapı testlerini çalıştırabilir. GitHub Actions paket derleme, kurulum, testleri ve geçici katılımcı klasörü kontrolünü Ubuntu, macOS ve Windows üzerinde doğrular.
 

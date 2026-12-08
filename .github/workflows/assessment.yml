@@ -44,7 +44,7 @@ jobs:
         shell: bash
         run: |
           temp_dir="$(mktemp -d)"
-          cat > "$temp_dir/ters_kompliment.py" <<'PY'
+          cat > "$temp_dir/1_ters_kompliment.py" <<'PY'
           def reverse_complement(sequence):
               return sequence.upper().translate(
                   str.maketrans("ATGC", "TACG")
