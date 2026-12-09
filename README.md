@@ -56,6 +56,18 @@ Uzun vadede bu eğitim serisinin, topluluk katkılarıyla sürekli geliştirilen
 
 Bu GitHub deposu, eğitim kapsamında kullanılan ders materyallerini, uygulamaları, örnek kodları ve yardımcı kaynakları içermektedir. Ders kayıtları RSG Türkiye'nin YouTube kanalı üzerinden ücretsiz olarak yayımlanacaktır.
 
+### Hafta 1 — Oryantasyon ve kurulum
+
+İlk derste yalnızca kavramsal giriş sunumu işlendi. [Ders 1 sunumuna buradan ulaşabilirsiniz](https://docs.google.com/presentation/d/1whbrB8lIcH6fESUCZMm5GhUkSU9oKxjilaKyDZIYg2g/edit?usp=sharing).
+
+Bu nedenle Python ve Jupyter Notebook uygulaması ikinci haftaya alınmıştır. Birinci haftanın ödevi, [ödev deposundaki kurulum rehberinde](https://github.com/RSG-Turkiye/uygulamali-biyoinformatik-odevleri) açıklanan hesap ve geliştirme ortamı hazırlığını tamamlamaktır.
+
+### Hafta 2 — Python ve Jupyter Notebook
+
+Python programlama ve `.ipynb` dosyalarının VS Code'da çalıştırılması ikinci haftada başlayacaktır. İlgili ders materyalleri ve kodlama ödevleri bu haftanın klasöründe tutulacaktır.
+
+Zamanı olan katılımcıların, ikinci hafta buluşmasından önce [Python notebook'unu](02-Hafta/Ders-Materyalleri/Ders-2-Python-Programlama.ipynb) baştan sona incelemesi önerilir. Önceden çalıştırmak zorunlu değildir; amaç konu başlıklarına ve örneklere göz atmaktır.
+
 ## Lisans / Licensing
 
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE-CODE)
