@@ -2,6 +2,8 @@
 
 İlk hafta Python kodu yazmıyoruz. Amaç, ikinci haftadaki uygulamaya hazır bir GitHub ve VS Code/Jupyter ortamı kurmaktır.
 
+> **Önemli:** Bu sayfadaki terminal komutlarının tamamını VS Code'un içindeki entegre terminalde çalıştırın. Ayrı bir Windows Terminali, macOS Terminali veya başka bir bağımsız terminal açmanız gerekmez. VS Code'da **Terminal → New Terminal** menüsünü kullanarak terminali açın. Windows/WSL kullanıyorsanız terminalin WSL içinde açıldığını doğrulayın.
+
 ## 1. GitHub hesabı ve öğrenci avantajları
 
 1. [GitHub hesabı oluşturun](https://github.com/signup).
@@ -12,7 +14,49 @@
 
 Türkçe video: [GitHub öğrenci hesabı ve öğrenci avantajları kurulumu](https://youtu.be/Lak1VPfxb5c). Başvuru ekranındaki güncel düğme ve koşullar için her zaman GitHub Education sayfasını esas alın.
 
-## 2. VS Code ve Python kurulumu
+## 2. Git kurulumu
+
+Git, ders deposunu ve ödevlerinizi yönetmek için gereklidir. İşletim sisteminize uygun bölümü uygulayın; komutları VS Code'un alt kısmında açılan entegre terminale yazın.
+
+### Windows + WSL
+
+VS Code'da WSL ortamına bağlandıktan sonra (ayrıntılar için [Windows/WSL kullanıcıları](#windowswsl-kullanıcıları) bölümüne bakın), WSL terminalinde şu komutları çalıştırın:
+
+```bash
+sudo apt update
+sudo apt install git -y
+git --version
+```
+
+`git version ...` benzeri bir çıktı görürseniz kurulum tamamlanmıştır. Git ilk kez kullanılacaksa, kendi bilgilerinizle aşağıdaki ayarları da yapın:
+
+```bash
+git config --global user.name "Ad Soyad"
+git config --global user.email "GitHub hesabınızda doğruladığınız e-posta"
+```
+
+### macOS
+
+VS Code'un entegre macOS terminalinde aşağıdaki komutu çalıştırın:
+
+```bash
+xcode-select --install
+```
+
+Açılan pencerede **Install** seçeneğini onaylayın. Kurulum tamamlandıktan sonra VS Code terminaline dönüp Git'in kurulduğunu kontrol edin:
+
+```bash
+git --version
+```
+
+İlk kez kullanılacaksa, kendi bilgilerinizle şu ayarları da yapın:
+
+```bash
+git config --global user.name "Ad Soyad"
+git config --global user.email "GitHub hesabınızda doğruladığınız e-posta"
+```
+
+## 3. VS Code ve Python kurulumu
 
 Mac kullanıcıları için Terminal'i açın (`⌘ + Space` → `Terminal`) ve kurulumdan sonra şu komutlarla kontrol edin:
 
@@ -25,7 +69,7 @@ code --version
 
 Türkçe yardımcı video: [Python ve Visual Studio Code kurulumu](https://www.youtube.com/watch?v=Pf1HTsE1kQ8).
 
-## 3. VS Code eklentileri
+## 4. VS Code eklentileri
 
 Eklentiler, web sayfasından değil VS Code programının içinden kurulacaktır.
 
@@ -67,7 +111,7 @@ WSL kullanıyorsanız VS Code'da `Ctrl + Shift + P` → **WSL: Connect to WSL** 
 
 WSL kurulumu veya dağıtımı bilgisayarınızda yoksa, önce Windows'un WSL kurulumunu tamamlayın; bu bölüm macOS/Linux kullanıcıları için gerekli değildir.
 
-## 4. Jupyter ortamı ve kernel oluşturma
+## 5. Jupyter ortamı ve kernel oluşturma
 
 Ders deposunu VS Code'da açın. Terminalde depo kökünde aşağıdaki komutları çalıştırın:
 
