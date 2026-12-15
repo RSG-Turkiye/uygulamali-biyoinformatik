@@ -10,12 +10,11 @@ Zamanı olan katılımcıların, ikinci hafta buluşmasından önce [Python prog
 
 Öğrencilerin kişisel ödev deposunda Hafta 2 için aşağıdaki dosya ve klasörlerin bulunması beklenir:
 
-![Hafta 2 ödev deposu beklenen dosya yapısı](images/ders-01-odev-depo-yapisi.png)
-
 ```text
 uygulamali-biyoinformatik-odevleri/
 ├── 02-Hafta/
 │   ├── images/
+│   ├── data/
 │   ├── 2_mutasyon_tanimi.py
 │   ├── README.md
 │   ├── 3_rna_translasyon.py
@@ -29,6 +28,7 @@ uygulamali-biyoinformatik-odevleri/
 
 - `02-Hafta/`: Hafta 2 ödevlerine ait dosyalar.
 - `02-Hafta/images/`: Ödev açıklamalarında kullanılacak görseller.
+- `02-Hafta/data/`: Dosya okuma ödevi için indirilecek veri dosyaları.
 - `2_mutasyon_tanimi.py`: Mutasyon tanımlama ödevi için Python betiği.
 - `3_rna_translasyon.py`: RNA dizisini amino asit dizisine çevirme ödevi için Python betiği.
 - `1_ters_kompliment.py`: DNA dizisinin ters komplementini bulma ödevi için Python betiği.
@@ -36,6 +36,25 @@ uygulamali-biyoinformatik-odevleri/
 - `02-Hafta/README.md`: Hafta 2 ödevlerinin açıklaması ve çalışma yönergeleri.
 - Kök `README.md`: Kişisel ödev deposunun genel açıklaması.
 - `uygulamali-biyoinformatik-odevleri.code-workspace`: Depoyu VS Code ile açmak için çalışma alanı dosyası.
+
+### Dosya okuma için gerekli dosya
+
+RNA translasyonu ödevinde kodon tablosu artık Python dosyasının içine kopyalanmamalıdır. Aşağıdaki dosyayı indirip kişisel ödev deponuzda `02-Hafta/data/kodon_tablosu.tsv` konumuna kaydedin:
+
+- [kodon_tablosu.tsv dosyasını indir](data/kodon_tablosu.tsv)
+
+Dosyanın her satırında bir kodon ve amino asit karşılığı gerçek bir tab karakteriyle ayrılmıştır. Dosya olmadan `3_rna_translasyon.py` içindeki `KODON_TABLOSU` sözlüğü oluşturulamaz.
+
+Dosyada başlık satırı bulunmaz. Sütunları açıklamak için aşağıda temsili başlık satırını gösteriyor, ardından dosyanın ilk beş gerçek kaydını veriyoruz:
+
+```text
+kodon	amino_asit
+UUU	F
+UUC	F
+UUA	L
+UUG	L
+UCU	S
+```
 
 > Bu yapı, ödev deposunun başlangıç düzenini gösterir. Dosyaların içeriği ve ödev kuralları ilgili dersin README dosyasında açıklanır.
 
@@ -150,28 +169,11 @@ RNA dizisini standart genetik kodu kullanarak amino asit dizisine çeviriniz.
 
 `3_rna_translasyon.py` dosyasında `rna_cevir(dizi)` fonksiyonunu yazınız. İlk nükleotidden başlayarak üçlü kodonları okuyunuz. Okuma çerçevesinin önceden belirlendiğini varsayınız; AUG aramanız gerekmez. Tek harfli amino asit kodlarını string olarak döndürünüz. İlk dur kodonunda durunuz ve dur kodonunu sonuca eklemeyiniz. Sondaki eksik kodonları yok sayınız. Küçük harfleri kabul ediniz. Boş girdi için boş string döndürünüz. Yalnızca A, U, G, C içeren girdiler kullanılacaktır.
 
-Standart genetik kod sözlüğü (dur kodonları `*` ile gösterilmiştir):
+Kodon tablosunu Python dosyasının içine kopyalamak yerine, aşağıdaki TSV dosyasını indirip kişisel ödev deponuzda `02-Hafta/data/kodon_tablosu.tsv` konumuna kaydediniz:
 
-```python
-KODON_TABLOSU = {
-    "UUU": "F", "UUC": "F", "UUA": "L", "UUG": "L",
-    "UCU": "S", "UCC": "S", "UCA": "S", "UCG": "S",
-    "UAU": "Y", "UAC": "Y", "UAA": "*", "UAG": "*",
-    "UGU": "C", "UGC": "C", "UGA": "*", "UGG": "W",
-    "CUU": "L", "CUC": "L", "CUA": "L", "CUG": "L",
-    "CCU": "P", "CCC": "P", "CCA": "P", "CCG": "P",
-    "CAU": "H", "CAC": "H", "CAA": "Q", "CAG": "Q",
-    "CGU": "R", "CGC": "R", "CGA": "R", "CGG": "R",
-    "AUU": "I", "AUC": "I", "AUA": "I", "AUG": "M",
-    "ACU": "T", "ACC": "T", "ACA": "T", "ACG": "T",
-    "AAU": "N", "AAC": "N", "AAA": "K", "AAG": "K",
-    "AGU": "S", "AGC": "S", "AGA": "R", "AGG": "R",
-    "GUU": "V", "GUC": "V", "GUA": "V", "GUG": "V",
-    "GCU": "A", "GCC": "A", "GCA": "A", "GCG": "A",
-    "GAU": "D", "GAC": "D", "GAA": "E", "GAG": "E",
-    "GGU": "G", "GGC": "G", "GGA": "G", "GGG": "G",
-}
-```
+- [kodon_tablosu.tsv dosyasını indir](data/kodon_tablosu.tsv)
+
+Dosyanın her satırında bir kodon ve amino asit karşılığı gerçek bir tab karakteriyle ayrılmıştır. `3_rna_translasyon.py` dosyası bu dosyayı okuyarak `KODON_TABLOSU` sözlüğünü oluşturmalıdır. Dur kodonları dosyada `*` ile gösterilmiştir.
 
 | Girdi | Beklenen dönüş değeri |
 |---|---|
