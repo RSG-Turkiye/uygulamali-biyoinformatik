@@ -1,5 +1,7 @@
 # Hafta 2 Ödevleri — Python temelleri
 
+Git ve GitHub ile çalışma akışı için [Git ve GitHub kullanım rehberine](Git-Kullanim-Rehberi.md) bakınız.
+
 Bu klasördeki ödevler, öğrencilerin kendi ödev depolarında çalıştırması ve geliştirmesi için hazırlanmıştır. Python ve Jupyter uygulaması, ilk haftadaki kurulum çalışmasından sonra burada başlayacaktır.
 
 ## Dersten önce hazırlık
