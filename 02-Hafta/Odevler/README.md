@@ -10,11 +10,15 @@ Zamanı olan katılımcıların, ikinci hafta buluşmasından önce [Python prog
 
 Öğrencilerin kişisel ödev deposunda Hafta 2 için aşağıdaki dosya ve klasörlerin bulunması beklenir:
 
+![Hafta 2 ödev deposu beklenen dosya yapısı](images/ders-01-odev-depo-yapisi.png)
+
 ```text
 uygulamali-biyoinformatik-odevleri/
 ├── 02-Hafta/
 │   ├── images/
 │   ├── data/
+│   │   ├── dna.txt
+│   │   └── kodon_tablosu.tsv
 │   ├── 2_mutasyon_tanimi.py
 │   ├── README.md
 │   ├── 3_rna_translasyon.py
@@ -44,6 +48,12 @@ RNA translasyonu ödevinde kodon tablosu artık Python dosyasının içine kopya
 - [kodon_tablosu.tsv dosyasını indir](data/kodon_tablosu.tsv)
 
 Dosyanın her satırında bir kodon ve amino asit karşılığı gerçek bir tab karakteriyle ayrılmıştır. Dosya olmadan `3_rna_translasyon.py` içindeki `KODON_TABLOSU` sözlüğü oluşturulamaz.
+
+GC oranı ödevi için örnek DNA girdisini de indirip kişisel ödev deponuzda `02-Hafta/data/dna.txt` konumuna kaydedin:
+
+- [dna.txt dosyasını indir](data/dna.txt)
+
+`4_gc_orani.py`, bu dosyayı `read()` ve `strip()` ile okuyup sınıfta gösterilen A/T/G/C sayaçları ve açık aritmetik işlemlerle GC yüzdesini hesaplar.
 
 Dosyada başlık satırı bulunmaz. Sütunları açıklamak için aşağıda temsili başlık satırını gösteriyor, ardından dosyanın ilk beş gerçek kaydını veriyoruz:
 
