@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="490" viewBox="0 0 740 490">
+<rect x="0" y="0" width="740" height="490" rx="10" fill="#1e1e1e" stroke="none"/>
+<text x="24" y="29" fill="#aaaaaa" font-size="15" font-family="DejaVu Sans" text-anchor="start">CSV ve TSV — Aynı tablo, farklı ayırıcılar</text>
+<rect x="180" y="48" width="380" height="152" rx="5" fill="#252526" stroke="#555555"/>
+<rect x="181" y="49" width="378" height="37" rx="5" fill="#37373d" stroke="none"/>
+<path d="M350 48 V200 M180 86 H560 M180 124 H560 M180 162 H560" stroke="#858585" fill="none"/>
+<text x="195" y="73" fill="#9cdcfe" font-size="17" font-family="DejaVu Sans Mono" text-anchor="start">ornek_adi</text>
+<text x="367" y="73" fill="#9cdcfe" font-size="17" font-family="DejaVu Sans Mono" text-anchor="start">dizi</text>
+<text x="195" y="111" fill="#d4d4d4" font-size="17" font-family="DejaVu Sans Mono" text-anchor="start">ornek_1</text>
+<text x="367" y="111" fill="#ce9178" font-size="17" font-family="DejaVu Sans Mono" text-anchor="start">ATGCGTAA</text>
+<text x="195" y="149" fill="#d4d4d4" font-size="17" font-family="DejaVu Sans Mono" text-anchor="start">ornek_2</text>
+<text x="367" y="149" fill="#ce9178" font-size="17" font-family="DejaVu Sans Mono" text-anchor="start">GGCCAT</text>
+<text x="195" y="187" fill="#d4d4d4" font-size="17" font-family="DejaVu Sans Mono" text-anchor="start">ornek_3</text>
+<text x="367" y="187" fill="#ce9178" font-size="17" font-family="DejaVu Sans Mono" text-anchor="start">AATTTA</text>
+<text x="575" y="70" fill="#9cdcfe" font-size="12" font-family="DejaVu Sans" text-anchor="start">Sütun başlıkları</text>
+<text x="575" y="148" fill="#aaaaaa" font-size="12" font-family="DejaVu Sans" text-anchor="start">Satırlar</text>
+<path d="M370 200 V220 H190 V241 M370 220 H550 V241" stroke="#858585" fill="none"/>
+<rect x="20" y="241" width="340" height="205" rx="5" fill="#252526" stroke="#555555"/>
+<text x="36" y="267" fill="#4ec9b0" font-size="19" font-family="DejaVu Sans" text-anchor="start">CSV</text>
+<text x="36" y="287" fill="#aaaaaa" font-size="12" font-family="DejaVu Sans" text-anchor="start">Comma-Separated Values</text>
+<rect x="32" y="300" width="316" height="112" rx="5" fill="#1e1e1e" stroke="none"/>
+<text x="44" y="323" font-family="DejaVu Sans Mono" font-size="16"><tspan fill="#9cdcfe">ornek_adi</tspan><tspan fill="#c586c0">,</tspan><tspan fill="#9cdcfe">dizi</tspan></text>
+<text x="44" y="348" font-family="DejaVu Sans Mono" font-size="16"><tspan fill="#d4d4d4">ornek_1</tspan><tspan fill="#c586c0">,</tspan><tspan fill="#ce9178">ATGCGTAA</tspan></text>
+<text x="44" y="373" font-family="DejaVu Sans Mono" font-size="16"><tspan fill="#d4d4d4">ornek_2</tspan><tspan fill="#c586c0">,</tspan><tspan fill="#ce9178">GGCCAT</tspan></text>
+<text x="44" y="398" font-family="DejaVu Sans Mono" font-size="16"><tspan fill="#d4d4d4">ornek_3</tspan><tspan fill="#c586c0">,</tspan><tspan fill="#ce9178">AATTTA</tspan></text>
+<text x="190" y="432" fill="#aaaaaa" font-size="13" font-family="DejaVu Sans" text-anchor="middle">Virgül ile ayrılmış değerler</text>
+<rect x="380" y="241" width="340" height="205" rx="5" fill="#252526" stroke="#555555"/>
+<text x="396" y="267" fill="#4ec9b0" font-size="19" font-family="DejaVu Sans" text-anchor="start">TSV</text>
+<text x="396" y="287" fill="#aaaaaa" font-size="12" font-family="DejaVu Sans" text-anchor="start">Tab-Separated Values</text>
+<rect x="392" y="300" width="316" height="112" rx="5" fill="#1e1e1e" stroke="none"/>
+<text x="404" y="323" font-family="DejaVu Sans Mono" font-size="16"><tspan fill="#9cdcfe">ornek_adi</tspan><tspan fill="#c586c0">⇥</tspan><tspan fill="#9cdcfe">dizi</tspan></text>
+<text x="404" y="348" font-family="DejaVu Sans Mono" font-size="16"><tspan fill="#d4d4d4">ornek_1</tspan><tspan fill="#c586c0">⇥</tspan><tspan fill="#ce9178">ATGCGTAA</tspan></text>
+<text x="404" y="373" font-family="DejaVu Sans Mono" font-size="16"><tspan fill="#d4d4d4">ornek_2</tspan><tspan fill="#c586c0">⇥</tspan><tspan fill="#ce9178">GGCCAT</tspan></text>
+<text x="404" y="398" font-family="DejaVu Sans Mono" font-size="16"><tspan fill="#d4d4d4">ornek_3</tspan><tspan fill="#c586c0">⇥</tspan><tspan fill="#ce9178">AATTTA</tspan></text>
+<text x="550" y="432" fill="#aaaaaa" font-size="13" font-family="DejaVu Sans" text-anchor="middle">Sekme ile ayrılmış değerler</text>
+<text x="370" y="474" fill="#aaaaaa" font-size="13" font-family="DejaVu Sans" text-anchor="middle">⇥ : Görselleştirme amacıyla gösterilen tab karakteri (\t)</text>
+</svg>
