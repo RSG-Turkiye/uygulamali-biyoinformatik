@@ -79,6 +79,30 @@ DNA'nın iki zinciri antiparaleldir. A ile T, G ile C eşleşir. Bir dizinin ter
 
 `1_ters_kompliment.py` dosyasında `ters_kompliment(dizi)` fonksiyonunu yazınız. Girdi yalnızca A, T, G ve C karakterlerinden oluşur; küçük harfler de kabul edilir. Sonuç büyük harfli bir string olmalıdır. Boş girdi için boş string döndürünüz.
 
+### Başlangıç şablonu
+
+`1_ters_kompliment.py` dosyasına bu şablonu kopyalayın. Fonksiyonun içine çözümünüzü yazın ve `return ...` satırındaki `...` yerine hesapladığınız sonucu döndürün.
+
+```python
+#!/usr/bin/env python3
+"""DNA dizisinin ters komplementini hesaplar."""
+
+
+def ters_kompliment(dizi):
+    # Çözümünüzü buraya yazın.
+    # Ters komplementi büyük harfli bir str olarak döndürün.
+    return ...
+
+
+def main():
+    dizi = input("DNA dizisi: ")
+    print(ters_kompliment(dizi))
+
+
+if __name__ == "__main__":
+    main()
+```
+
 | Girdi | Beklenen dönüş değeri |
 |---|---|
 | `"ATGCCG"` | `"CGGCAT"` |
@@ -111,6 +135,31 @@ Hizalanmış iki DNA dizisini karşılaştırarak nükleotid değişimlerini bel
 ![Nükleotid değişimleri](images/mutasyon-tanimi.svg)
 
 `2_mutasyon_tanimi.py` dosyasında `mutasyonlari_belirle(referans, ornek)` fonksiyonunu yazınız. Her değişimi `konum`, `referans` ve `alternatif` anahtarlarına sahip bir sözlük olarak kaydediniz. Sonuç, pozisyona göre artan sırada bir liste olmalıdır. Pozisyonlar 1'den başlar. Küçük harfleri kabul ediniz ve sonuçtaki nükleotidleri büyük harfle döndürünüz. Yalnızca A, T, G, C içeren girdiler kullanılacaktır. Eşit olmayan uzunluklar için `None`, aynı diziler için (boş diziler dahil) `[]` döndürünüz.
+
+### Başlangıç şablonu
+
+`2_mutasyon_tanimi.py` dosyasına bu şablonu kopyalayın. Fonksiyonun içine çözümünüzü yazın ve `return ...` satırındaki `...` yerine hesapladığınız sonucu döndürün.
+
+```python
+#!/usr/bin/env python3
+"""Hizalanmış iki DNA dizisindeki değişimleri belirler."""
+
+
+def mutasyonlari_belirle(referans, ornek):
+    # Çözümünüzü buraya yazın.
+    # Değişimlerin listesini, uzunluklar farklıysa None döndürün.
+    return ...
+
+
+def main():
+    referans = input("Referans DNA dizisi: ")
+    ornek = input("Örnek DNA dizisi: ")
+    print(mutasyonlari_belirle(referans, ornek))
+
+
+if __name__ == "__main__":
+    main()
+```
 
 ```python
 mutasyonlari_belirle("ATGCTA", "ATACTG")
@@ -153,6 +202,32 @@ RNA dizisini standart genetik kodu kullanarak amino asit dizisine çeviriniz.
 ![RNA translasyonu](images/rna-translasyon.svg)
 
 `3_rna_translasyon.py` dosyasında `rna_cevir(dizi)` fonksiyonunu yazınız. İlk nükleotidden başlayarak üçlü kodonları okuyunuz. Okuma çerçevesinin önceden belirlendiğini varsayınız; AUG aramanız gerekmez. Tek harfli amino asit kodlarını string olarak döndürünüz. İlk dur kodonunda durunuz ve dur kodonunu sonuca eklemeyiniz. Sondaki eksik kodonları yok sayınız. Küçük harfleri kabul ediniz. Boş girdi için boş string döndürünüz. Yalnızca A, U, G, C içeren girdiler kullanılacaktır.
+
+### Başlangıç şablonu
+
+`3_rna_translasyon.py` dosyasına bu şablonu kopyalayın. Fonksiyonun içine çözümünüzü yazın ve `return ...` satırındaki `...` yerine hesapladığınız sonucu döndürün.
+
+```python
+#!/usr/bin/env python3
+"""RNA dizisini amino asit dizisine çevirir."""
+
+# Aşağıdaki KODON_TABLOSU sözlüğünü buraya ekleyin.
+
+
+def rna_cevir(dizi):
+    # Çözümünüzü buraya yazın.
+    # Amino asit dizisini str olarak döndürün.
+    return ...
+
+
+def main():
+    dizi = input("RNA dizisi: ")
+    print(rna_cevir(dizi))
+
+
+if __name__ == "__main__":
+    main()
+```
 
 Standart genetik kod sözlüğü (dur kodonları `*` ile gösterilmiştir):
 
@@ -209,6 +284,30 @@ Doğru bir çözümde tüm kodon, dur kodonu, küçük harf, eksik kodon ve boş
 ![GC oranı](images/gc-orani.svg)
 
 DNA dizisindeki G ve C nükleotidlerinin toplam nükleotid sayısına oranını yüzde olarak hesaplayınız. `4_gc_orani.py` dosyasında `gc_orani_hesapla(dizi)` fonksiyonunu yazınız. Küçük harfleri kabul ediniz, sonucu `float` olarak döndürünüz ve boş dizi için `0.0` döndürünüz.
+
+### Başlangıç şablonu
+
+`4_gc_orani.py` dosyasına bu şablonu kopyalayın. Fonksiyonun içine çözümünüzü yazın ve `return ...` satırındaki `...` yerine hesapladığınız sonucu döndürün.
+
+```python
+#!/usr/bin/env python3
+"""DNA dizisinin GC yüzdesini hesaplar."""
+
+
+def gc_orani_hesapla(dizi):
+    # Çözümünüzü buraya yazın.
+    # GC yüzdesini float olarak döndürün.
+    return ...
+
+
+def main():
+    dizi = input("DNA dizisi: ")
+    print(gc_orani_hesapla(dizi))
+
+
+if __name__ == "__main__":
+    main()
+```
 
 ```text
 GC oranı = (G ve C nükleotidlerinin sayısı / toplam nükleotid sayısı) × 100
