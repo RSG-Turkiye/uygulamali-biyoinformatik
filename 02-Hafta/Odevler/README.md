@@ -6,13 +6,15 @@ Git ve GitHub ile çalışma akışı için [Git ve GitHub kullanım rehberine](
 
 Bu klasördeki ödevler, öğrencilerin kendi ödev depolarında çalıştırması ve geliştirmesi için hazırlanmıştır. Python ve Jupyter uygulaması, ilk haftadaki kurulum çalışmasından sonra burada başlayacaktır.
 
+> **Bu sayfadaki `rsg-check 02-Hafta …` komutlarını ödev deponuzun ana klasörü olan `uygulamali-biyoinformatik-odevleri/` içinde çalıştırın.** Terminalde `02-Hafta/` klasörünün içindeyseniz önce `cd ..` ile bir üst klasöre çıkın. [Kurulum ve kontrol adımları](#ödevlerin-kontrolü-ve-teslimi)
+
 ## Dersten önce hazırlık
 
 Zamanı olan katılımcıların, ikinci hafta buluşmasından önce [Python programlama notebook'unu](../Ders-Materyalleri/Ders-2-Python-Programlama.ipynb) baştan sona incelemesi önerilir. Notebook'u çalıştırmak zorunlu değildir; amaç konu başlıklarına ve örneklere önceden göz atmaktır. Anlaşılmayan yerleri ikinci hafta birlikte ele alacağız.
 
-## Beklenen kişisel depo yapısı
+## `uygulamali-biyoinformatik-odevleri` depo yapısı
 
-Öğrencilerin kişisel ödev deposunda Hafta 2 için aşağıdaki dosya ve klasörlerin bulunması beklenir:
+Hafta 2 için `uygulamali-biyoinformatik-odevleri/` klasöründe aşağıdaki dosya ve klasörlerin bulunması beklenir:
 
 ![Hafta 2 ödev deposu beklenen dosya yapısı](images/ders-01-odev-depo-yapisi.png)
 
@@ -49,7 +51,7 @@ uygulamali-biyoinformatik-odevleri/
 
 ## Kontrol
 
-Depo kökünde aşağıdaki komutla yapınızı kontrol edebilirsiniz:
+`uygulamali-biyoinformatik-odevleri/` klasöründe aşağıdaki komutla yapınızı kontrol edebilirsiniz:
 
 ```bash
 tree -L 5
@@ -333,14 +335,48 @@ rsg-check 02-Hafta gc_orani
 
 ## Ödevlerin kontrolü ve teslimi
 
-`rsg-check` paketini kurduktan sonra komutları kişisel ödev deponuzun kök dizininden çalıştırınız:
+### `rsg-check` kurulumu
+
+Komutları **VS Code'un entegre terminalinde** çalıştırın. Kurulum için Git ve Python 3.9 veya üzeri gerekir. Aşağıdaki seçeneklerden kullandığınız ortama uygun olanı izleyin.
+
+#### macOS — Conda veya sanal ortam kullanmıyorsanız
+
+**Önce `pip`'i güncelleyin, ardından aynı `python3` ile GitHub'dan ödev kontrol aracını kurun.** Bu sıra, atölyede macOS'un Komut Satırı Geliştirici Araçları ile gelen Python 3.9.6 üzerinde çalıştı.
 
 ```bash
-python -m pip install --upgrade \
-  "git+https://github.com/RSG-Turkiye/uygulamali-biyoinformatik.git#subdirectory=assessment"
+python3 -m pip install --user --upgrade pip
+python3 -m pip install --user --upgrade "git+https://github.com/RSG-Turkiye/uygulamali-biyoinformatik.git#subdirectory=assessment"
+python3 -m pip show rsg-check
+rsg-check --help
 ```
 
-Kişisel deponuzun `02-Hafta/` klasöründe:
+`pip show` paket bilgilerini gösteriyor ve `rsg-check` için `command not found` alıyorsanız, Python'un kullanıcı komut dizinini bu terminalin `PATH` değişkenine ekleyin:
+
+```bash
+export PATH="$(python3 -m site --user-base)/bin:$PATH"
+rsg-check --help
+```
+
+Bu işlem sorunu çözerse ve zsh kullanıyorsanız, aynı `export` satırını `~/.zshrc` dosyanıza bir kez ekleyin. Böylece sonraki terminallerde de geçerli olur.
+
+`pip show` paketi bulamıyorsa, kurulum çıktısındaki hatayı kontrol edin ve kurulumu aynı `python3 -m pip` ile yapın. `python3 rsg-check` komutu, `rsg-check` adında yerel bir Python dosyası arar. Kurulu paketi Python üzerinden çalıştırmak için `python3 -m rsg_check --help` kullanabilirsiniz.
+
+#### Windows + WSL (Ubuntu) — Conda kullanmıyorsanız
+
+VS Code içinde WSL'ye bağlanın ve entegre terminalin Ubuntu'da açıldığını doğrulayın. **`pipx` ile bir kez kurduktan sonra her yeni terminalde `rsg-check` komutunu doğrudan çalıştırabilirsiniz.** Gerekli Python ortamını `pipx` yönetir.
+
+```bash
+sudo apt update
+sudo apt install -y pipx
+pipx install "git+https://github.com/RSG-Turkiye/uygulamali-biyoinformatik.git#subdirectory=assessment"
+pipx ensurepath
+```
+
+`PATH` değişikliğinin uygulanması için VS Code'da yeni bir WSL terminali açın ve `rsg-check --help` ile kurulumu doğrulayın. Daha sonra ödev komutlarını `uygulamali-biyoinformatik-odevleri/` klasöründe çalıştırabilirsiniz. [pipx kurulum rehberi](https://pipx.pypa.io/stable/how-to/install-pipx.html)
+
+### Ödevleri çalıştırma ve kontrol etme
+
+Kontrol komutlarını **`uygulamali-biyoinformatik-odevleri/` klasöründe**, yani `02-Hafta/` klasörünün bir üstünde çalıştırın. `pwd` çıktısının sonu `uygulamali-biyoinformatik-odevleri` olmalıdır. `rsg-check`, komuttaki `02-Hafta` yolunu terminalin bulunduğu klasöre göre arar. Şu anda `02-Hafta/` içindeyseniz önce `cd ..` komutunu çalıştırın.
 
 ```bash
 rsg-check 02-Hafta ters_kompliment

@@ -2,7 +2,7 @@
 
 İlk hafta Python kodu yazmıyoruz. Amaç, ikinci haftadaki uygulamaya hazır bir GitHub ve VS Code/Jupyter ortamı kurmaktır.
 
-> **Bu ödevdeki terminal komutlarını VS Code'un entegre terminalinde çalıştırın.** macOS Terminal, Windows Terminal veya başka bir ayrı terminal uygulaması açmayın. Git kurulumu, `code .` kontrolü ve Python ortamı kurulumu için VS Code'un altındaki **Terminal** panelini kullanın.
+> **Git kurulumu, `code .` kontrolü ve Python ortamı kurulumu için VS Code'un entegre terminalini kullanın.** Windows kullanıcıları önce Windows PowerShell'de `wsl` komutuyla Linux ortamını başlatır, ardından VS Code'a geçer.
 
 VS Code'da **Terminal → New Terminal** menüsünü kullanın veya aşağıdaki görselde gösterilen üst çubuktaki panel simgesine tıklayıp **Terminal** sekmesini seçin. Komutları pencerenin alt kısmında açılan terminale yazın. Windows/WSL kullanıyorsanız terminalin WSL içinde açıldığını doğrulayın.
 
@@ -30,11 +30,13 @@ Git, ders deposunu ve ödevlerinizi yönetmek için gereklidir. İşletim sistem
 
 ### Windows + WSL
 
+WSL (Windows Subsystem for Linux), Windows içinde Ubuntu gibi bir Linux dağıtımı çalıştırmanızı sağlar. **Önce Windows PowerShell'i açıp `wsl` yazın ve Enter'a basın.** Ubuntu kabuğu açılınca VS Code'a geçin. Dağıtım henüz kurulu değilse önce [Microsoft'un WSL kurulum adımlarını](https://learn.microsoft.com/windows/wsl/install) izleyin.
+
 VS Code'da WSL ortamına bağlandıktan sonra (ayrıntılar için [Windows/WSL kullanıcıları](#windowswsl-kullanıcıları) bölümüne bakın), WSL terminalinde şu komutları çalıştırın:
 
 ```bash
 sudo apt update
-sudo apt install git -y
+sudo apt install -y git
 git --version
 ```
 

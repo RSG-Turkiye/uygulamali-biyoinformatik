@@ -2,24 +2,33 @@
 
 Terminalde yazdığınız komutlar, kabuğa (örneğin Bash) ne yapacağını söyler. Kabuk, göreli yolları terminalin o anda bulunduğu klasörden başlayarak çözer. Önce `pwd` ile konumunuzu, sonra `ls` ile o klasörde neler olduğunu görebilirsiniz.
 
+## macOS, Linux ve Windows'ta terminal
+
+**macOS** Unix tabanlıdır. **Linux** ise Unix benzeri bir sistemdir. Her ikisinde de `pwd`, `ls` ve `cd` gibi komutları VS Code'un entegre terminalinde kullanabilirsiniz. `apt` gibi paket kurulum komutları Ubuntu'ya özgüdür.
+
+**Windows**'un kendi kabukları PowerShell ve Komut İstemi farklı komutlar ve seçenekler kullanır. Bu derste Windows'ta Linux komutlarını çalıştırmak için **WSL (Windows Subsystem for Linux)** kullanıyoruz. WSL, Windows içinde Ubuntu gibi bir Linux dağıtımını çalıştırır.
+
+1. **Önce Windows PowerShell'i açın ve `wsl` yazıp Enter'a basın.** Bu komut kurulu varsayılan Linux dağıtımını başlatır. WSL henüz kurulu değilse [Microsoft'un kurulum adımlarını](https://learn.microsoft.com/windows/wsl/install) izleyin.
+2. Ardından VS Code'da `Ctrl + Shift + P` ile Komut Paleti'ni açıp **WSL: Connect to WSL** seçeneğini çalıştırın. **Terminal → New Terminal** ile açtığınız entegre terminalde Ubuntu kabuğunu kullanarak ders komutlarını çalıştırın.
+
 ## Klasör ağacı ve yollar
 
-Bu Linux örneğinde çizgiler üst klasörleri alt klasörlerine bağlar. Mavi kutu terminalin bulunduğu `02-Hafta/` klasörünü gösterir. Göreli yol etiketleri bu konumdan okunur.
+Bu Linux örneğinde ödev deponuz doğrudan ev klasörünüzün altında, `~/uygulamali-biyoinformatik-odevleri/` yolundadır. Mavi kutu terminalin bulunduğu depo klasörünü gösterir. Göreli yol etiketleri bu konumdan okunur.
 
-![Linux dosya sistemi. Kök dizindeki etc, home ve tmp klasörleri kardeştir. Terminal 02-Hafta klasöründedir. .. ödev klasörünü, ../.. Workshops klasörünü, ~ ise ogrenci ev klasörünü gösterir.](assets/unix-klasor-agaci.svg)
+![Linux dosya sistemi. Terminal, /home/ogrenci altındaki uygulamali-biyoinformatik-odevleri klasöründedir. Nokta ödev deposunu gösterir. Bu konumdan iki nokta ve yaklaşık işareti öğrencinin ev klasörüne karşılık gelir. 02-Hafta ödev deposunun alt klasörüdür.](assets/unix-klasor-agaci.svg)
 
-- `.` bulunduğunuz klasördür. `./images` bu klasörün içindeki `images` klasörünü gösterir.
-- `..` bir üst klasördür. `../..` iki seviye yukarı çıkar. `../01-Hafta` önce üst klasöre çıkar, sonra kardeş klasör olan `01-Hafta`ya girer.
+- `.` bulunduğunuz klasördür. Ödev deponuzun ana klasöründeyken `./02-Hafta` ikinci haftanın klasörünü, `./02-Hafta/images` ise içindeki görsel klasörünü gösterir.
+- `..` bir üst klasördür. Ödev deponuzun ana klasöründen `cd ..` sizi ev klasörünüze götürür. `02-Hafta/` içinden `cd ..` sizi `uygulamali-biyoinformatik-odevleri/` klasörüne döndürür. Aynı konumdan `cd ../..` iki seviye yukarı çıkarak ev klasörünüze gider.
 - `~` oturum açtığınız kullanıcının ev klasörünün kısaltmasıdır. Bu örnekte `/home` ev klasörlerinin bulunduğu üst dizindir ve öğrencinin kişisel ev klasörü `/home/ogrenci` yolundadır. `cd ~` ve tek başına `cd` sizi kendi ev klasörünüze götürür.
-- `/` ile başlayan mutlak yollar dosya sisteminin kökünden başlar. Örneğin `/home/ogrenci/Workshops/odevler/02-Hafta` aynı klasörü bulunduğunuz konumdan bağımsız olarak gösterir. Kullanıcı adı ve klasör adları örnektir. Kendi bilgisayarınızda ev klasörünün tam yolunu görmek için `cd ~` ve ardından `pwd` çalıştırın.
+- `/` ile başlayan mutlak yollar dosya sisteminin kökünden başlar. Örneğin `/home/ogrenci/uygulamali-biyoinformatik-odevleri/02-Hafta`, bulunduğunuz konumdan bağımsız olarak haftanın klasörünü gösterir. `ogrenci` örnek kullanıcı adıdır. Kendi bilgisayarınızda ödev deponuzun tam yolunu görmek için `cd ~/uygulamali-biyoinformatik-odevleri` ve ardından `pwd` çalıştırın.
 
 ## Derste kullanılan komutlar
 
 | Komut | Ne yapar? | Örnek |
 | --- | --- | --- |
 | `pwd` | Bulunduğunuz klasörün tam yolunu gösterir. | `pwd` |
-| `ls` | Klasör içeriğini listeler. | `ls` veya `ls ../01-Hafta` |
-| `cd` | Terminalin çalışma klasörünü değiştirir. | `cd ..` veya `cd ~/Workshops` |
+| `ls` | Klasör içeriğini listeler. | Depo içinde `ls` veya `ls 02-Hafta` |
+| `cd` | Terminalin çalışma klasörünü değiştirir. | Depo içinde `cd 02-Hafta`, geri dönmek için `cd ..` |
 | `mkdir` | Yeni klasör oluşturur. | `mkdir terminal-alistirma` |
 | `touch` | Dosya yoksa boş bir dosya oluşturur. Varsa zaman bilgilerini günceller. | `touch notlar.txt` |
 | `rm` | Belirtilen dosyayı siler. Terminalde silinen dosya genellikle çöp kutusuna gitmez. | `rm -i notlar.txt` silmeden önce onay sorar. |
