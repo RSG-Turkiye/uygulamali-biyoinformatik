@@ -2,7 +2,11 @@
 
 İlk hafta Python kodu yazmıyoruz. Amaç, ikinci haftadaki uygulamaya hazır bir GitHub ve VS Code/Jupyter ortamı kurmaktır.
 
-> **Önemli:** Bu sayfadaki terminal komutlarının tamamını VS Code'un içindeki entegre terminalde çalıştırın. Ayrı bir Windows Terminali, macOS Terminali veya başka bir bağımsız terminal açmanız gerekmez. VS Code'da **Terminal → New Terminal** menüsünü kullanarak terminali açın. Windows/WSL kullanıyorsanız terminalin WSL içinde açıldığını doğrulayın.
+> **Bu ödevdeki terminal komutlarını VS Code'un entegre terminalinde çalıştırın.** macOS Terminal, Windows Terminal veya başka bir ayrı terminal uygulaması açmayın. Git kurulumu, `code .` kontrolü ve Python ortamı kurulumu için VS Code'un altındaki **Terminal** panelini kullanın.
+
+VS Code'da **Terminal → New Terminal** menüsünü kullanın veya aşağıdaki görselde gösterilen üst çubuktaki panel simgesine tıklayıp **Terminal** sekmesini seçin. Komutları pencerenin alt kısmında açılan terminale yazın. Windows/WSL kullanıyorsanız terminalin WSL içinde açıldığını doğrulayın.
+
+![VS Code'un üst çubuğunda terminal panelini açmak için tıklanacak simge](images/kurulum/terminal-paneli.png)
 
 ## 1. GitHub hesabı ve öğrenci avantajları
 
@@ -49,7 +53,19 @@ VS Code'un entegre macOS terminalinde aşağıdaki komutu çalıştırın:
 xcode-select --install
 ```
 
-Açılan pencerede **Install** seçeneğini onaylayın. Kurulum tamamlandıktan sonra VS Code terminaline dönüp Git'in kurulduğunu kontrol edin:
+**Komutu çalıştırdıktan sonra macOS'un açtığı kurulum penceresini kontrol edin.** Pencereyi görmüyorsanız diğer açık pencerelerin arkasına bakın. Kurulumu başlatmak için **Yükle (Install)** düğmesine tıklayın.
+
+![macOS'te Komut Satırı Geliştirici Araçları kurulum onayı ve Yükle düğmesi](images/kurulum/macos-komut-satiri-araclari-yukle.png)
+
+**Lisans Sözleşmesi** penceresi açıldığında sözleşmeyi okuyun. Koşulları kabul ediyorsanız **Kabul Ediyorum (Agree)** düğmesine tıklayın.
+
+![macOS'te Komut Satırı Araçları Lisans Sözleşmesi ve Kabul Ediyorum düğmesi](images/kurulum/macos-komut-satiri-araclari-lisans.png)
+
+İndirme başladığında **Yazılım indiriliyor** penceresi ve ilerleme çubuğu görünür. İndirme ve kurulumun tamamlanmasını bekleyin.
+
+![macOS'te Yazılım indiriliyor penceresi ve indirme ilerleme çubuğu](images/kurulum/macos-komut-satiri-araclari-indirme.png)
+
+Kurulum tamamlandıktan sonra VS Code terminaline dönüp Git'in kurulduğunu kontrol edin:
 
 ```bash
 git --version
@@ -64,14 +80,29 @@ git config --global user.email "GitHub hesabınızda doğruladığınız e-posta
 
 ## 3. VS Code ve Python kurulumu
 
-Mac kullanıcıları için Terminal'i açın (`⌘ + Space` → `Terminal`) ve kurulumdan sonra şu komutlarla kontrol edin:
+### macOS'te `code .` komutunu hazırlama
 
-```bash
-python3 --version
-code --version
-```
+**`code .` komutu terminalde çalışmalıdır.** Bu komut, terminalde bulunduğunuz klasörü VS Code'da açar.
 
-`code` bulunamıyorsa VS Code'da `⌘ + Shift + P` → **Shell Command: Install 'code' command in PATH** seçeneğini çalıştırın. Windows ve Linux kullanıcıları da VS Code'un kurulumunda **Add to PATH** seçeneğini etkinleştirmelidir.
+1. VS Code'da `⌘ + Shift + P` tuşlarına basarak **Komut Paleti (Command Palette)** penceresini açın.
+2. VS Code penceresinin üstünde açılan, `>` işaretiyle başlayan kutuya `shell` yazın. Arama metni ekrandaki gibi `>shell` görünür.
+3. Sonuçlardan **Shell Command: Install 'code' and optionally 'copilot' commands in PATH** satırını seçin. Bazı kurulumlarda satır **Shell Command: Install 'code' command in PATH** olarak görünür.
+
+   **↗ Sağ üstteki Komut Paleti'nde** arama kutusu `>shell` ile başlar. Kurulum komutu, ekran görüntüsündeki ikinci sonuçtur.
+
+   ![macOS'te VS Code'un üst kısmında açık Komut Paleti, shell araması ve ikinci sıradaki Install 'code' komutu](images/kurulum/macos-code-komut-paleti.png)
+
+4. GitHub Copilot CLI kurulumu sorulursa **No** seçeneğiyle yalnızca `code` komutunu yükleyebilirsiniz. Copilot CLI isteğe bağlıdır.
+5. VS Code'da **Terminal → New Terminal** ile yeni bir terminal açın. Ders deposunun klasörüne gidip aşağıdaki komutları çalıştırın.
+
+   ```bash
+   python3 --version
+   code .
+   ```
+
+Ders deposu VS Code'da açılıyorsa `code .` çalışıyor demektir. [VS Code'un macOS komut satırı rehberi](https://code.visualstudio.com/docs/setup/mac#launch-vs-code-from-the-command-line)
+
+Windows ve Linux kullanıcıları da VS Code'un kurulumunda **Add to PATH** seçeneğini etkinleştirmelidir.
 
 Türkçe yardımcı video: [Python ve Visual Studio Code kurulumu](https://www.youtube.com/watch?v=Pf1HTsE1kQ8).
 
@@ -90,7 +121,7 @@ Eklentiler, web sayfasından değil VS Code programının içinden kurulacaktır
 
 ### Kurulacak eklentiler
 
-Her eklentiyi tek tek arayın. Sonuçta yayımlayan kişinin **Microsoft** olduğundan emin olun:
+Her eklentiyi tek tek arayın. **Python**, **Jupyter** ve **WSL** için yayımlayan kişinin **Microsoft** olduğundan emin olun.
 
 1. Arama kutusuna `Python` yazın ve Microsoft'un **Python** eklentisini seçin.
 
@@ -98,10 +129,23 @@ Her eklentiyi tek tek arayın. Sonuçta yayımlayan kişinin **Microsoft** oldu�
 
 2. Eklenti sayfasındaki **Install** düğmesine tıklayın.
 
-![Python eklentisi detay sayfası](images/kurulum/python-eklenti-detay.png)
+   ![Python eklentisi detay sayfası](images/kurulum/python-eklenti-detay.png)
+
+   **Python eklentisi kurulu olduğu hâlde `Enable (Workspace)` düğmesini görüyorsanız, eklentiyi ders klasörü için etkinleştirmek üzere bu düğmeye tıklayın.** VS Code, güvenilmeyen bir klasörü **Restricted Mode** ile açtığında Python eklentisini devre dışı bırakabilir. Aşağıdaki macOS ekran görüntülerindeki durum diğer işletim sistemlerinde de görülebilir.
+
+   ![Python eklentisinin sayfasında Enable (Workspace) düğmesi ve sol altta Restricted Mode göstergesi](images/kurulum/python-enable-workspace.png)
+
+   Güven onayı açılırsa, **yalnızca açtığınız klasörün kaynağını doğruladıysanız ve dosyaların yazarlarına güveniyorsanız** **Trust Folder & Continue** düğmesine tıklayın. Emin değilseniz **Cancel** seçeneğini kullanın.
+
+   ![VS Code klasör güveni penceresinde Cancel ve Trust Folder & Continue düğmeleri](images/kurulum/python-workspace-trust.png)
+
 3. Aynı işlemi `Jupyter` için tekrarlayın.
 4. Windows/WSL kullanıyorsanız `WSL` aratıp Microsoft'un **WSL** eklentisini de kurun.
-5. **`Material Icon Theme` eklentisini aratıp kurun ve etkinleştirin.** Kurduktan sonra `Ctrl + Shift + P` (`macOS: ⌘ + Shift + P`) → **Preferences: File Icon Theme** → **Material Icon Theme** seçeneğini belirleyin.
+5. Philipp Kief'in **Material Icon Theme** eklentisini aratıp kurun. **Kurulumdan sonra Material Icon Theme'i elle etkinleştirin.** Eklenti sayfasında **Set File Icon Theme** düğmesine tıklayın. Üstte açılan **Select File Icon Theme** listesinden **Material Icon Theme** satırını seçip `Enter` tuşuna basın.
+
+   ![VS Code'da Set File Icon Theme düğmesi ve üstte açılan listede Material Icon Theme seçeneği](images/kurulum/material-icon-theme-etkinlestirme.png)
+
+   Tema etkinleştiğinde **Explorer** panelindeki dosya ve klasör simgeleri değişir.
 
 Eklenti daha önce kurulmuşsa **Install** yerine **Disable** ve **Uninstall** düğmeleri görünür. Bu, eklentinin zaten kurulu olduğu anlamına gelir; tekrar kurmanız gerekmez.
 
@@ -122,10 +166,6 @@ WSL kurulumu veya dağıtımı bilgisayarınızda yoksa, önce Windows'un WSL ku
 Ders deposunu VS Code'da açın. Terminalde depo kökünde aşağıdaki komutları çalıştırın:
 
 ### macOS/Linux
-
-VS Code'un üst çubuğundaki terminal/panel simgesine tıklayın. Terminal ekranın alt kısmında açılır; komutları bu alana yazın.
-
-![VS Code'da terminal panelini açma](images/kurulum/terminal-paneli.png)
 
 ```bash
 python3 -m venv .venv
