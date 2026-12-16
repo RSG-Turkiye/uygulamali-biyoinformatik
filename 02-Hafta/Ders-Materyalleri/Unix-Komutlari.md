@@ -27,6 +27,7 @@ Bu Linux örneğinde ödev deponuz doğrudan ev klasörünüzün altında, `~/uy
 | Komut | Ne yapar? | Örnek |
 | --- | --- | --- |
 | `pwd` | Bulunduğunuz klasörün tam yolunu gösterir. | `pwd` |
+| `clear` | Terminal ekranındaki önceki çıktıları temizler. | `clear` |
 | `ls` | Klasör içeriğini listeler. | Depo içinde `ls` veya `ls 02-Hafta` |
 | `cd` | Terminalin çalışma klasörünü değiştirir. | Depo içinde `cd 02-Hafta`, geri dönmek için `cd ..` |
 | `mkdir` | Yeni klasör oluşturur. | `mkdir terminal-alistirma` |
