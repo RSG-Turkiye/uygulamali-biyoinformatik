@@ -2,6 +2,8 @@
 
 Git ve GitHub ile çalışma akışı için [Git ve GitHub kullanım rehberine](Git-Kullanim-Rehberi.md) bakınız.
 
+Teslim README'sini hazırlamak için [README şablonunu](README-sablon.md) kopyalayın. Şablondaki `text` kod bloklarına terminalde aldığınız gerçek kontrol çıktısını yapıştırın; ekran görüntüsü eklemeniz gerekmez.
+
 Ödev betiğini ilk kez çalıştırmadan önce [Notebook'tan Python betiğine](../Ders-Materyalleri/README.md) ve [Unix terminali kısa rehberine](../Ders-Materyalleri/Unix-Komutlari.md) göz atabilirsiniz.
 
 Bu klasördeki ödevler, öğrencilerin kendi ödev depolarında çalıştırması ve geliştirmesi için hazırlanmıştır. Python ve Jupyter uygulaması, ilk haftadaki kurulum çalışmasından sonra burada başlayacaktır.
@@ -42,6 +44,7 @@ uygulamali-biyoinformatik-odevleri/
 - `4_gc_orani.py`: DNA dizisinin GC oranını hesaplama ödevi için Python betiği.
 - `.gitignore`: Git tarafından izlenmemesi gereken geçici dosyaları ve yerel çalışma dosyalarını belirtir.
 - `02-Hafta/README.md`: Hafta 2 ödevlerinin açıklaması ve çalışma yönergeleri.
+- `02-Hafta/README-sablon.md`: Teslim README'si için kopyalanabilir şablon. Kopyaladıktan sonra dosyanın adını `README.md` yapın.
 - Kök `README.md`: Kişisel ödev deposunun genel açıklaması.
 - `uygulamali-biyoinformatik-odevleri.code-workspace`: Depoyu VS Code ile açmak için çalışma alanı dosyası.
 
@@ -334,6 +337,31 @@ rsg-check 02-Hafta gc_orani
 ```
 
 ## Ödevlerin kontrolü ve teslimi
+
+### Teslim README'sini hazırlama
+
+1. Bu klasördeki [`README-sablon.md`](README-sablon.md) dosyasını kişisel ödev deponuzdaki `02-Hafta/` klasörüne kopyalayın.
+2. Kopyanın adını `README.md` yapın. Kişisel deponuzda zaten `02-Hafta/README.md` varsa, şablonun içeriğini onunla birleştirin.
+3. Adınızı, çalışma ortamınızı ve kısa açıklamalarınızı doldurun.
+4. `rsg-check` komutlarını çalıştırın ve terminal çıktısını seçip kopyalayarak ilgili `text` kod bloğuna yapıştırın.
+
+Terminal çıktısını metin olarak eklemek ekran görüntüsünden daha erişilebilirdir: aranabilir, kopyalanabilir ve görüntü dosyası taşımayı gerektirmez. Ekran görüntüsü eklemek zorunlu değildir.
+
+#### VS Code'da çıktı kopyalama
+
+- **Windows + WSL:** VS Code'un WSL terminalinde komutu çalıştırın. Terminal çıktısını fareyle seçip `Ctrl+C` ile kopyalayın; README'deki kod bloğuna `Ctrl+V` ile yapıştırın.
+- **macOS:** VS Code terminalinde çıktıyı seçip `⌘C` ile kopyalayın; README'ye `⌘V` ile yapıştırın.
+- Uzun çıktılarda terminale sağ tıklayıp **Select All** ve ardından kopyalama seçeneğini kullanabilirsiniz. Yalnızca test sonucunu ve özet satırlarını koymak da yeterlidir.
+
+#### İsteğe bağlı ekran görüntüsü ekleme
+
+Ekran görüntüsü eklemek zorunlu değildir. Yine de eklemek isterseniz dosyayı depo içindeki `02-Hafta/images/` klasörüne kaydedin veya kopyalayın; ardından README'ye şu biçimde bağlayın:
+
+```markdown
+![Kontrol çıktısı](images/kontrol-ciktisi.png)
+```
+
+macOS'ta Finder'dan dosyayı VS Code Explorer'da açık olan `02-Hafta/images/` klasörüne sürükleyip bırakmak genellikle çalışır. Windows + WSL'de VS Code uzak WSL penceresinde çalıştığı için sürükle-bırak her kurulumda aynı şekilde çalışmayabilir; bu yüzden metin çıktısını kullanmanızı öneriyoruz. Görsel gerekiyorsa Windows Gezgini'nde adres çubuğuna `\\wsl$` yazıp dağıtımınızı ve depo klasörünü açarak dosyayı `02-Hafta/images/` içine kopyalayabilirsiniz.
 
 ### `rsg-check` kurulumu
 

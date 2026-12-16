@@ -30,6 +30,8 @@ cd uygulamali-biyoinformatik-odevleri
 
 Klonlama, uzak deponun yerel bir kopyasını ve Git bağlantısını oluşturur. Kişisel deponuzun başlangıç dosyaları ders README’sinde açıklanan yapıyla aynı olmalıdır; dosya adlarını değiştirmeyin.
 
+Hafta 2 teslim README'si için kaynak ödev klasöründeki [`README-sablon.md`](README-sablon.md) dosyasını kişisel deponuzdaki `02-Hafta/` klasörüne kopyalayıp `README.md` adıyla kaydedin. Kontrol sonuçlarını ekran görüntüsü yerine terminalden kopyaladığınız metni README içindeki `text` kod bloklarına yapıştırabilirsiniz. Böylece Windows + WSL ve macOS kullanıcıları aynı teslim yöntemini kullanır.
+
 ## Terminalde gezinme
 
 ![Terminalde temel dizin gezinme komutları](images/git-02-dizin-gezinme.svg)
