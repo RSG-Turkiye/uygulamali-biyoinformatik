@@ -7,12 +7,18 @@
 ## 1. GitHub hesabı ve öğrenci avantajları
 
 1. [GitHub hesabı oluşturun](https://github.com/signup).
-2. E-posta adresinizi doğrulayın ve hesabınızda iki aşamalı doğrulamayı etkinleştirin.
-3. [GitHub Education — Student başvurusunu](https://education.github.com/pack) açın.
-4. `Get student benefits` düğmesine tıklayın, okul e-postanızı veya öğrenci belgenizi kullanarak doğrulamayı tamamlayın.
-5. Başvurunun onaylandığını gösteren ekranın ekran görüntüsünü saklayın.
+2. **[GitHub Education — Student ve öğrenci avantajlarına başvuru videosunu baştan sona izleyin](https://youtu.be/Lak1VPfxb5c).** Video, GitHub Education — Student başvurusunun ve öğrenci avantajlarının nasıl alınacağını adım adım gösterir; başvurunuzu videodaki adımları izleyerek yapın.
+3. Başvurunun onaylandığını gösteren ekranın ekran görüntüsünü saklayın.
 
-Türkçe video: [GitHub öğrenci hesabı ve öğrenci avantajları kurulumu](https://youtu.be/Lak1VPfxb5c). Başvuru ekranındaki güncel düğme ve koşullar için her zaman GitHub Education sayfasını esas alın.
+Öğrenci başvurusu onaylandığında yararlanabileceğiniz avantajlar arasında şunlar bulunur:
+
+- GitHub hesabında daha gelişmiş özellikler
+- Özel depoları kullanma
+- GitHub Codespaces kullanım hakkı
+- GitHub Copilot için öğrenci erişimi
+- GitHub Education paketindeki iş ortağı araçları ve öğrenci teklifleri
+
+Başvuru ekranındaki güncel düğme ve koşullar ile sunulan avantajların güncel listesini her zaman GitHub Education sayfasından kontrol edin.
 
 ## 2. Git kurulumu
 
