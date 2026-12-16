@@ -19,6 +19,10 @@ WSL videosunu **Linux dağıtımının kurulumuna kadar** izleyin. Videoda göst
 
 Videonun yaklaşık 2:53. dakikasında Linux dağıtımı seçmeniz istenir. Listede **Ubuntu 26.04.1 LTS** varsa onu seçin. Bu seçenek yoksa **Ubuntu 24.04.1 LTS** seçin.
 
+Videoda bu aşamada görünen dağıtım listesi aşağıdaki gibidir. Listede Ubuntu 26.04.1 LTS görünmüyorsa Ubuntu 24.04.1 LTS seçeneğini kullanın.
+
+![WSL kurulumunda görünen Linux dağıtımı listesi](GETTING-STARTED-assets/wsl-linux-distribution-list.jpeg)
+
 Ubuntu kurulumu tamamlandıktan sonra Windows'un yerel PowerShell veya Windows Terminal uygulamasını açıp bir kez aşağıdaki komutu çalıştırın:
 
 ```powershell
