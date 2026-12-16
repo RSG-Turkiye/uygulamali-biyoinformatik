@@ -60,6 +60,8 @@ Bu GitHub deposu, eğitim kapsamında kullanılan ders materyallerini, uygulamal
 
 İlk derste yalnızca kavramsal giriş sunumu işlendi. [Ders 1 sunumuna buradan ulaşabilirsiniz](https://docs.google.com/presentation/d/1whbrB8lIcH6fESUCZMm5GhUkSU9oKxjilaKyDZIYg2g/edit?usp=sharing).
 
+İlk dersten önce kurulması gereken programlar ve işletim sistemine göre izlenecek videolar için [Derse başlamadan önce rehberine](GETTING-STARTED.md) bakın.
+
 Bu nedenle Python ve Jupyter Notebook uygulaması ikinci haftaya alınmıştır. Birinci haftanın ödevi, [ödev deposundaki kurulum rehberinde](https://github.com/RSG-Turkiye/uygulamali-biyoinformatik-odevleri) açıklanan hesap ve geliştirme ortamı hazırlığını tamamlamaktır.
 
 ### Hafta 2 — Python ve Jupyter Notebook
