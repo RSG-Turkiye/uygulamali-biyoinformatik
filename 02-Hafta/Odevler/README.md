@@ -67,7 +67,16 @@ tree -L 5
 Ödev dosyalarınızda aşağıdaki Python yapısını kullanınız:
 
 - **Shebang:** Dosyanın ilk satırına `#!/usr/bin/env python3` yazınız. Dosya Unix'te doğrudan çalıştırıldığında bu satır Python 3 yorumlayıcısını seçer.
-- **Modül docstring'i:** Shebang satırından sonraki üç tırnaklı açıklama modülün amacını belirtir.
+- **Fonksiyon docstring'leri:** Docstring, bir fonksiyonun ne yaptığını açıklayan metindir. Fonksiyon gövdesinin ilk satırına, üç tırnak (`"""..."""`) içinde ve doğru girintiyle yazılır; bu konumda Python docstring'i olarak tanır. Fonksiyonun amacını, girdisini ve dönüş değerini kısaca açıklayınız. Örneğin:
+
+  ```python
+  def ters_kompliment(dizi):
+      """DNA dizisinin ters komplementini döndürür."""
+      # Çözümünüzü buraya yazın.
+      return ...
+  ```
+
+  Docstring dosyanın en üstünde, shebang satırının altında bağımsız bir açıklama olarak değil, açıklanan fonksiyonun içinde bulunmalıdır.
 - **`main()`:** Kullanıcı girdisi alma ve ekrana yazdırma gibi çalıştırma işlemlerini bu fonksiyon içinde tutunuz.
 - **`if __name__ == "__main__":`:** Bu kontrolü dosyanın sonuna yazınız. Altındaki girintili `main()` çağrısı, betiği doğrudan çalıştırdığınızda kullanıcı etkileşimini başlatır. Test aracı dosyayı içe aktardığında koşul yanlış olur.
 - **`return` ve `print()`:** Fonksiyonlar analiz sonucunu `return` ile çağıran koda vermelidir. `print()` yalnızca sonucu ekrana gösterir; bir değeri geri döndürmez.
@@ -94,10 +103,9 @@ DNA'nın iki zinciri antiparaleldir. A ile T, G ile C eşleşir. Bir dizinin ter
 
 ```python
 #!/usr/bin/env python3
-"""DNA dizisinin ters komplementini hesaplar."""
-
 
 def ters_kompliment(dizi):
+    """DNA dizisinin ters komplementini döndürür."""
     # Çözümünüzü buraya yazın.
     # Ters komplementi büyük harfli bir str olarak döndürün.
     return ...
@@ -151,10 +159,9 @@ Hizalanmış iki DNA dizisini karşılaştırarak nükleotid değişimlerini bel
 
 ```python
 #!/usr/bin/env python3
-"""Hizalanmış iki DNA dizisindeki değişimleri belirler."""
-
 
 def mutasyonlari_belirle(referans, ornek):
+    """Hizalanmış iki DNA dizisindeki değişimleri döndürür."""
     # Çözümünüzü buraya yazın.
     # Değişimlerin listesini, uzunluklar farklıysa None döndürün.
     return ...
@@ -218,12 +225,11 @@ RNA dizisini standart genetik kodu kullanarak amino asit dizisine çeviriniz.
 
 ```python
 #!/usr/bin/env python3
-"""RNA dizisini amino asit dizisine çevirir."""
-
 # Aşağıdaki KODON_TABLOSU sözlüğünü buraya ekleyin.
 
 
 def rna_cevir(dizi):
+    """RNA dizisini amino asit dizisine çevirir."""
     # Çözümünüzü buraya yazın.
     # Amino asit dizisini str olarak döndürün.
     return ...
@@ -300,10 +306,9 @@ DNA dizisindeki G ve C nükleotidlerinin toplam nükleotid sayısına oranını 
 
 ```python
 #!/usr/bin/env python3
-"""DNA dizisinin GC yüzdesini hesaplar."""
-
 
 def gc_orani_hesapla(dizi):
+    """DNA dizisinin GC yüzdesini döndürür."""
     # Çözümünüzü buraya yazın.
     # GC yüzdesini float olarak döndürün.
     return ...
