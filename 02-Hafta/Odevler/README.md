@@ -25,6 +25,7 @@ uygulamali-biyoinformatik-odevleri/
 │   ├── 3_rna_translasyon.py
 │   ├── 1_ters_kompliment.py
 │   └── 4_gc_orani.py
+├── .gitignore
 ├── README.md
 └── uygulamali-biyoinformatik-odevleri.code-workspace
 ```
@@ -37,11 +38,14 @@ uygulamali-biyoinformatik-odevleri/
 - `3_rna_translasyon.py`: RNA dizisini amino asit dizisine çevirme ödevi için Python betiği.
 - `1_ters_kompliment.py`: DNA dizisinin ters komplementini bulma ödevi için Python betiği.
 - `4_gc_orani.py`: DNA dizisinin GC oranını hesaplama ödevi için Python betiği.
+- `.gitignore`: Git tarafından izlenmemesi gereken geçici dosyaları ve yerel çalışma dosyalarını belirtir.
 - `02-Hafta/README.md`: Hafta 2 ödevlerinin açıklaması ve çalışma yönergeleri.
 - Kök `README.md`: Kişisel ödev deposunun genel açıklaması.
 - `uygulamali-biyoinformatik-odevleri.code-workspace`: Depoyu VS Code ile açmak için çalışma alanı dosyası.
 
 > Bu yapı, ödev deposunun başlangıç düzenini gösterir. Dosyaların içeriği ve ödev kuralları ilgili dersin README dosyasında açıklanır.
+
+`__pycache__/` klasörlerini depo yapısına eklemeyin ve Git'e göndermeyin. Bu klasörler Python tarafından otomatik oluşturulan geçici dosyaları içerir; `.gitignore` dosyasında `__pycache__/` kuralıyla yok sayılmalıdır.
 
 ## Kontrol
 

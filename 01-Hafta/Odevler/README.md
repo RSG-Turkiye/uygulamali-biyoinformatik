@@ -101,7 +101,7 @@ Her eklentiyi tek tek arayın. Sonuçta yayımlayan kişinin **Microsoft** oldu�
 ![Python eklentisi detay sayfası](images/kurulum/python-eklenti-detay.png)
 3. Aynı işlemi `Jupyter` için tekrarlayın.
 4. Windows/WSL kullanıyorsanız `WSL` aratıp Microsoft'un **WSL** eklentisini de kurun.
-5. `Material Icon Theme` aratıp eklentiyi kurun.
+5. **`Material Icon Theme` eklentisini aratıp kurun ve etkinleştirin.** Kurduktan sonra `Ctrl + Shift + P` (`macOS: ⌘ + Shift + P`) → **Preferences: File Icon Theme** → **Material Icon Theme** seçeneğini belirleyin.
 
 Eklenti daha önce kurulmuşsa **Install** yerine **Disable** ve **Uninstall** düğmeleri görünür. Bu, eklentinin zaten kurulu olduğu anlamına gelir; tekrar kurmanız gerekmez.
 
