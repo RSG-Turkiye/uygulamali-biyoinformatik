@@ -2,6 +2,8 @@
 
 Git ve GitHub ile çalışma akışı için [Git ve GitHub kullanım rehberine](Git-Kullanim-Rehberi.md) bakınız.
 
+Ödev betiğini ilk kez çalıştırmadan önce [Notebook'tan Python betiğine](../Ders-Materyalleri/README.md) ve [Unix terminali kısa rehberine](../Ders-Materyalleri/Unix-Komutlari.md) göz atabilirsiniz.
+
 Bu klasördeki ödevler, öğrencilerin kendi ödev depolarında çalıştırması ve geliştirmesi için hazırlanmıştır. Python ve Jupyter uygulaması, ilk haftadaki kurulum çalışmasından sonra burada başlayacaktır.
 
 ## Dersten önce hazırlık
@@ -55,17 +57,17 @@ tree -L 5
 
 Ödev dosyalarınızda aşağıdaki Python yapısını kullanınız:
 
-- **Shebang:** `#!/usr/bin/env python3` satırı, dosyanın Python 3 ile çalıştırılacağını belirtir.
-- **Modül docstring'i:** Dosyanın en üstündeki üç tırnaklı açıklama, modülün amacını belirtir.
+- **Shebang:** Dosyanın ilk satırına `#!/usr/bin/env python3` yazınız. Dosya Unix'te doğrudan çalıştırıldığında bu satır Python 3 yorumlayıcısını seçer.
+- **Modül docstring'i:** Shebang satırından sonraki üç tırnaklı açıklama modülün amacını belirtir.
 - **`main()`:** Kullanıcı girdisi alma ve ekrana yazdırma gibi çalıştırma işlemlerini bu fonksiyon içinde tutunuz.
-- **`if __name__ == "__main__":`:** `main()` fonksiyonunu yalnızca dosya doğrudan çalıştırıldığında çağırır; dosya içe aktarıldığında bu işlemler kendiliğinden çalışmaz.
+- **`if __name__ == "__main__":`:** Bu kontrolü dosyanın sonuna yazınız. Altındaki girintili `main()` çağrısı, betiği doğrudan çalıştırdığınızda kullanıcı etkileşimini başlatır. Test aracı dosyayı içe aktardığında koşul yanlış olur.
 - **`return` ve `print()`:** Fonksiyonlar analiz sonucunu `return` ile çağıran koda vermelidir. `print()` yalnızca sonucu ekrana gösterir; bir değeri geri döndürmez.
+
+[Tam betik örneği](../Ders-Materyalleri/README.md#ödev-betiğinin-ilk-ve-son-satırları)
 
 ### Bu ders için kodlama yaklaşımı
 
 Bu ilk ödevlerde algoritmanın adımlarını açıkça görebilmek için temel Python yapılarını kullanınız. Özellikle karakterleri ve dizileri `for` veya `while` döngüleriyle tek tek işleyiniz. Sözlükler, koşullar, `range()`, `.upper()`, `len()`, `append()` ve temel string dilimleme kullanılabilir.
-
-`str.maketrans()`, `.translate()`, liste üreteçleri, `zip()`, `enumerate()`, `map()`, `filter()` ve benzeri daha özelleşmiş veya kısa yazım sağlayan araçları bu ödevlerde kullanmayınız. Bu yaklaşım daha uzun kod üretebilir; amaç, algoritmanın her adımını görünür kılmaktır. Daha kısa ve özelleşmiş çözümler ilerleyen derslerde ele alınacaktır.
 
 ## Ödev 1 — DNA dizisinin ters komplementi
 
