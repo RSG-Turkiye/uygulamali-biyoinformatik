@@ -36,31 +36,30 @@ The function then performs the following main tasks:
 5.  Allows you to use an MA plot to visualize the proportion and extremity of DEGs in the dataset based on a value of alpha(significance threshold) for your choice(default 0.1).
 6.  Allows you to use it's output objects to perform further visualizations and analyeses. I did Volcano Plots, Heatmaps, PCA and Dispersion Plots.
 
-## Downlaoding And Wrangling Practice Data
+## Practice data
 
-```{r load the airway library, message = FALSE}
-library(airway) # load in the airway librarry with the dataset
-```
+The count matrix and the full sample metadata were exported once from the
+Bioconductor `airway` dataset and are included in the `data` folder. We will
+keep the full metadata table, then make the smaller metadata table needed by
+DESeq2. This keeps the workshop reproducible without requiring an `airway` call
+during the lesson.
 
-```{r generate sample info}
-data(airway) # load in the dataset
+```{r clean airway metadata}
+# Start with the complete metadata table exported from airway.
+airway_metadata <- read.csv("data/airway_sample_metadata.csv",
+                            row.names = 1, check.names = FALSE)
+airway_metadata
 
-sample_info <- as.data.frame(colData(airway))
-# subset the columns of interest, cellLine and dexamethasone treatment status
-sample_info <- sample_info[,c(2,3)] 
+# Keep the experimental factors needed for this comparison.
+sample_info <- airway_metadata[, c("cell", "dex")]
 
-# change the treatment status names to be more readable
-sample_info$dex <- gsub('trt', 'treated', sample_info$dex)
-sample_info$dex <- gsub('untrt', 'untreated', sample_info$dex)
+# Make the labels easier to read in the analysis and plots.
+sample_info$dex <- sub("trt", "treated", sample_info$dex)
+sample_info$dex <- sub("untrt", "untreated", sample_info$dex)
+names(sample_info) <- c("cellLine", "dexamethasone")
 
-# change the column names to be more readable
-names(sample_info) <- c('cellLine', 'dexamethasone')
-write.table(sample_info, file = "sample_info.csv", sep = ',', col.names = T, row.names = T,
-            quote = F)
-
-# save the csv
-countsData <- assay(airway)
-write.table(countsData, file = "counts_data.csv", sep = ',', col.names = T, row.names = T, quote = F)
+# Save the cleaned metadata used by the DESeq2 section below.
+write.csv(sample_info, "data/sample_info.csv", quote = FALSE)
 ```
 
 ## Differential gene expression analysis with DESeq2
@@ -79,8 +78,8 @@ library(RColorBrewer)
 ```{r differential gene expression analysis with DESeq2}
 # Step 1: preparing count data ----------------------
 
-# read in counts data
-counts_data <- read.csv("counts_data.csv")
+# read in counts data. The first column contains gene IDs.
+counts_data <- read.csv("data/counts_data.csv", row.names = 1, check.names = FALSE)
 # head(counts_data)
 
 # check the counts data for duplicated gene IDs
@@ -91,7 +90,7 @@ sum(duplicated(counts_data))
 any(is.na(counts_data)) # What is done about NAs?? Research Later!!!
 
 # read in sample info - determine treated vs untreated samples in counts_data
-colData <- read.csv("sample_info.csv")
+colData <- read.csv("data/sample_info.csv", row.names = 1, check.names = FALSE)
 
 # making sure the row names in colData matches to column names in counts_data
 all(colnames(counts_data) %in% rownames(colData))

@@ -42,7 +42,7 @@ if (length(missing) == 0) {
 }
 ```
 
-Kontrol başarılı olduktan sonra `learning to use DESeq2.rmd` dosyasını açıp **Knit** düğmesine basın. Rmd dosyasıyla aynı klasörde `counts_data.csv` ve `sample_info.csv` dosyalarının bulunduğundan emin olun.
+Kontrol başarılı olduktan sonra `learning to use DESeq2.rmd` dosyasını açıp **Knit** düğmesine basın. Rmd dosyasının yanındaki `data` klasöründe `counts_data.csv`, `airway_sample_metadata.csv` ve `sample_info.csv` dosyalarının bulunduğundan emin olun. Rmd dosyasının ilk veri bölümünde tam metadata tablosu okunur ve `sample_info.csv` yeniden üretilir.
 
 ## Paket listesi
 

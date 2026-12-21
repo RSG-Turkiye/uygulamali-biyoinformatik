@@ -1,4 +1,4 @@
-cellLine,dexamethasone
+sample_id,cellLine,dexamethasone
 SRR1039508,N61311,untreated
 SRR1039509,N61311,treated
 SRR1039512,N052611,untreated
