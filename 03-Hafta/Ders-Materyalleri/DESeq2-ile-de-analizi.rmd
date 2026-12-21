@@ -52,7 +52,7 @@ library(GEOquery)
 
 geo <- getGEO("GSE52778", GSEMatrix = TRUE)[[1]]
 geo_metadata <- pData(geo)
-write.csv(geo_metadata, "data/GSE52778_GEO_full_metadata.csv", quote = FALSE)
+write.csv(geo_metadata, "data/GSE52778-GEO-full-metadata.csv", quote = FALSE)
 ```
 
 The count matrix and the full sample metadata were exported once from the
@@ -73,12 +73,12 @@ is a separate downstream workflow that we will cover in the next lesson.
 
 ```{r clean airway metadata}
 # Start with the complete metadata table exported from airway.
-airway_metadata <- read.csv("data/GSE52778_GEO_full_metadata.csv",
+airway_metadata <- read.csv("data/GSE52778-GEO-full-metadata.csv",
                             check.names = FALSE)
 airway_metadata
 
 # Link GEO sample accessions to the SRA run IDs used as count-matrix columns.
-geo_to_run <- read.csv("data/airway_sample_metadata.csv",
+geo_to_run <- read.csv("data/airway-sample-metadata.csv",
                        row.names = 1, check.names = FALSE)
 airway_metadata$run <- geo_to_run$Run[match(airway_metadata$geo_accession,
                                             geo_to_run$SampleName)]
@@ -99,7 +99,7 @@ sample_info$treatment <- sub("Untreated", "untreated", sample_info$treatment)
 names(sample_info)[names(sample_info) == "treatment"] <- "dexamethasone"
 
 # Save the cleaned metadata used by the DESeq2 section below.
-write.csv(sample_info, "data/sample_info.csv", quote = FALSE)
+write.csv(sample_info, "data/sample-info.csv", quote = FALSE)
 ```
 
 ## Differential gene expression analysis with DESeq2
@@ -123,7 +123,7 @@ library(enrichplot)
 # Step 1: preparing count data ----------------------
 
 # read in counts data. The first column contains gene IDs.
-counts_data <- read.csv("data/counts_data.csv", row.names = 1, check.names = FALSE)
+counts_data <- read.csv("data/counts-data.csv", row.names = 1, check.names = FALSE)
 # head(counts_data)
 
 # check the counts data for duplicated gene IDs
@@ -134,7 +134,7 @@ sum(duplicated(counts_data))
 any(is.na(counts_data)) # What is done about NAs?? Research Later!!!
 
 # read in sample info - determine treated vs untreated samples in counts_data
-colData <- read.csv("data/sample_info.csv", row.names = 1, check.names = FALSE)
+colData <- read.csv("data/sample-info.csv", row.names = 1, check.names = FALSE)
 
 # making sure the row names in colData matches to column names in counts_data
 all(colnames(counts_data) %in% rownames(colData))
@@ -324,7 +324,7 @@ pheatmap(assay(rld)[top_genes,], cluster_rows = TRUE, show_rownames = TRUE, clus
 
 # Use the checked-in GEO gene annotation where IDs match, then use the
 # Bioconductor annotation database for the Ensembl IDs in the count matrix.
-gene_annotation <- read.csv("data/gene_annotation.csv", check.names = FALSE)
+gene_annotation <- read.csv("data/gene-annotation.csv", check.names = FALSE)
 gene_symbols <- mapIds(org.Hs.eg.db, keys = rownames(rld),
                        keytype = "ENSEMBL", column = "SYMBOL",
                        multiVals = "first")

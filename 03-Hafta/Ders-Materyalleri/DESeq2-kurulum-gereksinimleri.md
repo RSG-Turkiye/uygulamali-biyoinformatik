@@ -1,6 +1,6 @@
 # DESeq2 atölyesi kurulum gereksinimleri
 
-Bu haftaki `learning to use DESeq2.rmd` dosyası airway veri seti üzerinde diferansiyel gen ekspresyonu analizi yapar. Katılımcıların bilgisayarlarında güncel bir R kurulumu ve R paketleri olmalıdır. RStudio kullanılması önerilir.
+Bu haftaki `DESeq2-ile-de-analizi.rmd` dosyası airway veri seti üzerinde diferansiyel gen ekspresyonu analizi yapar. Katılımcıların bilgisayarlarında güncel bir R kurulumu ve R paketleri olmalıdır. RStudio kullanılması önerilir.
 
 Bu çalışmada örnek metadata GEO serisi GSE52778'den gelir. DESeq2 için kullanılan
 raw count matrisi ise Bioconductor `airway` paketinde dağıtılan işlenmiş sayım
@@ -56,7 +56,7 @@ if (length(missing) == 0) {
 }
 ```
 
-Kontrol başarılı olduktan sonra `learning to use DESeq2.rmd` dosyasını açıp **Knit** düğmesine basın. Rmd dosyasının yanındaki `data` klasöründe `counts_data.csv`, `GSE52778_GEO_full_metadata.csv`, `airway_sample_metadata.csv`, `gene_annotation.csv` ve `sample_info.csv` dosyalarının bulunduğundan emin olun. Rmd dosyasının ilk veri bölümünde tam GEO metadata tablosu okunur, albuterol örnekleri elenir ve `sample_info.csv` yeniden üretilir.
+Kontrol başarılı olduktan sonra `DESeq2-ile-de-analizi.rmd` dosyasını açıp **Knit** düğmesine basın. Rmd dosyasının yanındaki `data` klasöründe `counts-data.csv`, `GSE52778-GEO-full-metadata.csv`, `airway-sample-metadata.csv`, `gene-annotation.csv` ve `sample-info.csv` dosyalarının bulunduğundan emin olun. Rmd dosyasının ilk veri bölümünde tam GEO metadata tablosu okunur, albuterol örnekleri elenir ve `sample-info.csv` yeniden üretilir.
 
 ## Paket listesi
 
