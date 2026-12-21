@@ -73,6 +73,8 @@ library(tidyverse)
 library(pheatmap)
 library(EnhancedVolcano)
 library(RColorBrewer)
+library(AnnotationDbi)
+library(org.Hs.eg.db)
 ```
 
 ```{r differential gene expression analysis with DESeq2}
@@ -224,6 +226,31 @@ top_genes <- row.names(top_genes) #gets and stores the names of the 20 genes fro
 
 pheatmap(assay(rld)[top_genes,], cluster_rows = TRUE, show_rownames = TRUE, cluster_cols = TRUE, fontsize = 8,
          annotation = colData, main = "Gene And Sample H-Clustering Heatmap Of The Top 20 Counts")
+
+# Convert Ensembl gene IDs to human gene symbols for a more readable heatmap.
+# mapIds() returns one symbol per Ensembl ID. IDs without an annotation remain NA.
+gene_symbols <- mapIds(org.Hs.eg.db,
+                       keys = rownames(rld),
+                       keytype = "ENSEMBL",
+                       column = "SYMBOL",
+                       multiVals = "first")
+
+gene_annotation <- data.frame(
+  ensembl_id = names(gene_symbols),
+  gene_symbol = unname(gene_symbols),
+  row.names = NULL
+)
+write.csv(gene_annotation, "data/gene_annotation.csv", row.names = FALSE)
+
+# Keep only the selected genes with a mapped symbol and make symbols unique.
+top_symbols <- gene_symbols[top_genes]
+keep_symbols <- !is.na(top_symbols) & top_symbols != ""
+symbol_matrix <- assay(rld)[top_genes[keep_symbols], , drop = FALSE]
+rownames(symbol_matrix) <- make.unique(unname(top_symbols[keep_symbols]))
+
+pheatmap(symbol_matrix, cluster_rows = TRUE, show_rownames = TRUE,
+         cluster_cols = TRUE, fontsize = 8, annotation = colData,
+         main = "Gene And Sample H-Clustering Heatmap Of The Top 20 Genes")
 
 # Heat map type 3: Hierarchical z score clustering of the top 20 genes and their samples 
 # z score scaling(normalization) of RNASeq read counts helps to tightly group the data, thus reducing the range of shades of color needed
