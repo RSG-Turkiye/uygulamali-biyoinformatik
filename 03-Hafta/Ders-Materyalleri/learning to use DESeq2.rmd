@@ -61,19 +61,42 @@ keep the full metadata table, then make the smaller metadata table needed by
 DESeq2. This keeps the workshop reproducible without requiring an `airway` call
 during the lesson.
 
+### Data provenance and preprocessing
+
+The sample metadata comes from GEO series GSE52778. The included count matrix
+is the processed raw-count matrix distributed with the Bioconductor `airway`
+dataset. DESeq2 requires raw integer counts, so the GEO supplementary FPKM
+matrix is not used as an input here. Reconstructing a raw count matrix directly
+from the SRA reads requires read downloading, quality control, alignment or
+quantification, and gene-level counting. That compute-intensive preprocessing
+is a separate downstream workflow that we will cover in the next lesson.
+
 ```{r clean airway metadata}
 # Start with the complete metadata table exported from airway.
-airway_metadata <- read.csv("data/airway_sample_metadata.csv",
-                            row.names = 1, check.names = FALSE)
+airway_metadata <- read.csv("data/GSE52778_GEO_full_metadata.csv",
+                            check.names = FALSE)
 airway_metadata
 
+# Link GEO sample accessions to the SRA run IDs used as count-matrix columns.
+geo_to_run <- read.csv("data/airway_sample_metadata.csv",
+                       row.names = 1, check.names = FALSE)
+airway_metadata$run <- geo_to_run$Run[match(airway_metadata$geo_accession,
+                                            geo_to_run$SampleName)]
+
+# GEO contains four treatment groups. The count matrix used here contains the
+# eight untreated and dexamethasone samples, so exclude albuterol samples.
+airway_metadata <- airway_metadata[airway_metadata$treatment %in%
+                                   c("Untreated", "Dexamethasone"), ]
+
 # Keep the experimental factors needed for this comparison.
-sample_info <- airway_metadata[, c("cell", "dex")]
+sample_info <- airway_metadata[, c("run", "cellLine", "treatment")]
+rownames(sample_info) <- sample_info$run
+sample_info$run <- NULL
 
 # Make the labels easier to read in the analysis and plots.
-sample_info$dex <- sub("trt", "treated", sample_info$dex)
-sample_info$dex <- sub("untrt", "untreated", sample_info$dex)
-names(sample_info) <- c("cellLine", "dexamethasone")
+sample_info$treatment <- sub("Dexamethasone", "treated", sample_info$treatment)
+sample_info$treatment <- sub("Untreated", "untreated", sample_info$treatment)
+names(sample_info)[names(sample_info) == "treatment"] <- "dexamethasone"
 
 # Save the cleaned metadata used by the DESeq2 section below.
 write.csv(sample_info, "data/sample_info.csv", quote = FALSE)
@@ -244,20 +267,13 @@ top_genes <- row.names(top_genes) #gets and stores the names of the 20 genes fro
 pheatmap(assay(rld)[top_genes,], cluster_rows = TRUE, show_rownames = TRUE, cluster_cols = TRUE, fontsize = 8,
          annotation = colData, main = "Gene And Sample H-Clustering Heatmap Of The Top 20 Counts")
 
-# Convert Ensembl gene IDs to human gene symbols for a more readable heatmap.
-# mapIds() returns one symbol per Ensembl ID. IDs without an annotation remain NA.
-gene_symbols <- mapIds(org.Hs.eg.db,
-                       keys = rownames(rld),
-                       keytype = "ENSEMBL",
-                       column = "SYMBOL",
-                       multiVals = "first")
-
-gene_annotation <- data.frame(
-  ensembl_id = names(gene_symbols),
-  gene_symbol = unname(gene_symbols),
-  row.names = NULL
-)
-write.csv(gene_annotation, "data/gene_annotation.csv", row.names = FALSE)
+# Use the gene-level annotation exported from GEO's supplementary matrix.
+# The org.Hs.eg.db mapping above remains useful for IDs absent from GEO.
+gene_annotation <- read.csv("data/gene_annotation.csv", check.names = FALSE)
+gene_symbols <- gene_annotation$gene_symbol[
+  match(rownames(rld), gene_annotation$gene_id)
+]
+names(gene_symbols) <- rownames(rld)
 
 # Keep only the selected genes with a mapped symbol and make symbols unique.
 top_symbols <- gene_symbols[top_genes]

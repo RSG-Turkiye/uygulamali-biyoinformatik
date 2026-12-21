@@ -1,0 +1,17 @@
+geo_accession,title,treatment,tissue,ercc_mix,cellLine,cell_type
+GSM1275862,N61311_untreated,Untreated,human airway smooth muscle cells,-,N61311,airway smooth muscle cells
+GSM1275863,N61311_Dex,Dexamethasone,human airway smooth muscle cells,-,N61311,airway smooth muscle cells
+GSM1275864,N61311_Alb,Albuterol,human airway smooth muscle cells,-,N61311,airway smooth muscle cells
+GSM1275865,N61311_Alb_Dex,Albuterol_Dexamethasone,human airway smooth muscle cells,-,N61311,airway smooth muscle cells
+GSM1275866,N052611_untreated,Untreated,human airway smooth muscle cells,-,N052611,airway smooth muscle cells
+GSM1275867,N052611_Dex,Dexamethasone,human airway smooth muscle cells,1,N052611,airway smooth muscle cells
+GSM1275868,N052611_Alb,Albuterol,human airway smooth muscle cells,1,N052611,airway smooth muscle cells
+GSM1275869,N052611_Alb_Dex,Albuterol_Dexamethasone,human airway smooth muscle cells,1,N052611,airway smooth muscle cells
+GSM1275870,N080611_untreated,Untreated,human airway smooth muscle cells,-,N080611,airway smooth muscle cells
+GSM1275871,N080611_Dex,Dexamethasone,human airway smooth muscle cells,-,N080611,airway smooth muscle cells
+GSM1275872,N080611_Alb,Albuterol,human airway smooth muscle cells,-,N080611,airway smooth muscle cells
+GSM1275873,N080611_Alb_Dex,Albuterol_Dexamethasone,human airway smooth muscle cells,-,N080611,airway smooth muscle cells
+GSM1275874,N061011_untreated,Untreated,human airway smooth muscle cells,1,N061011,airway smooth muscle cells
+GSM1275875,N061011_Dex,Dexamethasone,human airway smooth muscle cells,1,N061011,airway smooth muscle cells
+GSM1275876,N061011_Alb,Albuterol,human airway smooth muscle cells,1,N061011,airway smooth muscle cells
+GSM1275877,N061011_Alb_Dex,Albuterol_Dexamethasone,human airway smooth muscle cells,1,N061011,airway smooth muscle cells
