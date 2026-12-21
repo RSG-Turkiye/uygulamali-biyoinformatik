@@ -38,6 +38,23 @@ The function then performs the following main tasks:
 
 ## Practice data
 
+The original study is Himes et al., *RNA-Seq Transcriptome Profiling Identifies
+CRISPLD2 as a Glucocorticoid Responsive Gene that Modulates Cytokine Function
+in Airway Smooth Muscle Cells* ([PLOS ONE](https://doi.org/10.1371/journal.pone.0099625)).
+The corresponding GEO series is [GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778).
+
+The following optional code shows how the full sample metadata can be obtained
+directly from GEO. It is disabled during knitting so that the workshop can run
+from the included files without requiring a network connection.
+
+```{r download metadata from GEO, eval=FALSE}
+library(GEOquery)
+
+geo <- getGEO("GSE52778", GSEMatrix = TRUE)[[1]]
+geo_metadata <- pData(geo)
+write.csv(geo_metadata, "data/GSE52778_GEO_full_metadata.csv", quote = FALSE)
+```
+
 The count matrix and the full sample metadata were exported once from the
 Bioconductor `airway` dataset and are included in the `data` folder. We will
 keep the full metadata table, then make the smaller metadata table needed by

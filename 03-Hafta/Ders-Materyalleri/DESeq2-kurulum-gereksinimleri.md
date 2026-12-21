@@ -18,7 +18,7 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
     install.packages("BiocManager", repos = "https://cloud.r-project.org")
 
 BiocManager::install(c("DESeq2", "airway", "EnhancedVolcano",
-                       "AnnotationDbi", "org.Hs.eg.db"),
+                       "AnnotationDbi", "org.Hs.eg.db", "GEOquery"),
                      ask = FALSE, update = TRUE)
 
 install.packages(c("tidyverse", "pheatmap", "RColorBrewer"),
@@ -32,7 +32,7 @@ Bioconductor paketleri `BiocManager` ile kurulmalıdır. Paket kurulumları inte
 ```r
 packages <- c("airway", "DESeq2", "tidyverse",
               "pheatmap", "EnhancedVolcano", "RColorBrewer",
-              "AnnotationDbi", "org.Hs.eg.db")
+              "AnnotationDbi", "org.Hs.eg.db", "GEOquery")
 
 missing <- packages[!vapply(packages, requireNamespace,
                             logical(1), quietly = TRUE)]
@@ -55,6 +55,7 @@ Kontrol başarılı olduktan sonra `learning to use DESeq2.rmd` dosyasını aç�
 | `EnhancedVolcano` | Bioconductor | Volcano plot |
 | `AnnotationDbi` | Bioconductor | Gene annotation lookup |
 | `org.Hs.eg.db` | Bioconductor | Human Ensembl ID to gene-symbol mapping |
+| `GEOquery` | Bioconductor | Downloading metadata from GEO |
 | `tidyverse` | CRAN | Veri işleme ve `ggplot2` grafikleri |
 | `pheatmap` | CRAN | Isı haritaları |
 | `RColorBrewer` | CRAN | Grafik renk paletleri |
