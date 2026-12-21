@@ -1,15 +1,11 @@
 # DESeq2 atölyesi kurulum gereksinimleri
 
-Bu haftaki `DESeq2-ile-de-analizi.rmd` dosyası airway veri seti üzerinde diferansiyel gen ekspresyonu analizi yapar. Katılımcıların bilgisayarlarında güncel bir R kurulumu ve R paketleri olmalıdır. RStudio kullanılması önerilir.
-
-Bu çalışmada örnek metadata GEO serisi GSE52778'den gelir. DESeq2 için kullanılan
-raw count matrisi ise Bioconductor `airway` paketinde dağıtılan işlenmiş sayım
-matrisidir. GEO'nun sunduğu FPKM matrisi DESeq2 girdisi olarak kullanılmaz.
-SRA okumalarından yeni bir raw count matrisi üretmek, yüksek hesaplama ve
-depolama gerektiren ayrı bir preprocessing adımıdır ve sonraki derste ele
-alınacaktır.
+Bu haftaki `DESeq2-ile-de-analizi.rmd` dosyasını çalıştırmak için güncel bir R
+kurulumu, RStudio ve aşağıdaki paketler gereklidir.
 
 ## 1. R ve RStudio
+
+R veya RStudio'yu henüz kurmadıysanız, işletim sistemine göre kurulum videolarının bulunduğu [Derse başlamadan önce rehberine](../../01-Hafta/GETTING-STARTED.md) bakın. Kurulumları tamamlayan katılımcılar doğrudan paket kurulumuna geçebilir.
 
 - R 4.3 veya daha yeni bir sürüm: <https://cran.r-project.org/>
 - RStudio Desktop: <https://posit.co/download/rstudio-desktop/>
@@ -32,6 +28,9 @@ BiocManager::install(c("DESeq2", "airway", "EnhancedVolcano",
 install.packages(c("tidyverse", "pheatmap", "RColorBrewer"),
                  repos = "https://cloud.r-project.org")
 
+install.packages(c("VennDiagram", "ggrepel"),
+                 repos = "https://cloud.r-project.org")
+
 install.packages(c("rmarkdown", "knitr"),
                  repos = "https://cloud.r-project.org")
 ```
@@ -44,7 +43,8 @@ Bioconductor paketleri `BiocManager` ile kurulmalıdır. Paket kurulumları inte
 packages <- c("airway", "DESeq2", "tidyverse",
               "pheatmap", "EnhancedVolcano", "RColorBrewer",
               "AnnotationDbi", "org.Hs.eg.db", "GEOquery",
-              "clusterProfiler", "enrichplot", "rmarkdown", "knitr")
+              "clusterProfiler", "enrichplot", "rmarkdown", "knitr",
+              "VennDiagram", "ggrepel")
 
 missing <- packages[!vapply(packages, requireNamespace,
                             logical(1), quietly = TRUE)]
@@ -72,6 +72,8 @@ Kontrol başarılı olduktan sonra `DESeq2-ile-de-analizi.rmd` dosyasını açı
 | `enrichplot` | Bioconductor | Enrichment plots such as `dotplot()` |
 | `rmarkdown` | CRAN | Rendering the R Markdown document |
 | `knitr` | CRAN | Executing R Markdown code chunks |
+| `VennDiagram` | CRAN | Venn diagrams |
+| `ggrepel` | CRAN | Non-overlapping plot labels |
 | `tidyverse` | CRAN | Veri işleme ve `ggplot2` grafikleri |
 | `pheatmap` | CRAN | Isı haritaları |
 | `RColorBrewer` | CRAN | Grafik renk paletleri |
