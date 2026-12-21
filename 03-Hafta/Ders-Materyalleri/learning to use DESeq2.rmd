@@ -1,0 +1,249 @@
+---
+title: "Ekiz Lab Internship Week 1 Assignment 1: Vignette Assisted DE Analysis With DESeq2"
+author: "Kurayi Chawatama"
+date: "`r Sys.Date()`"
+abstract: |
+  DESeq2 is a library in R whose most basic task is to detect Differentially
+  Expressed Genes. It processes count data from RNASeq, reported as tables with
+  numbers of sequence fragments for each gene. It then performs quantification 
+  and statistical inference of systematic change between or within conditons.
+  It does this using negative binomial generalized linear models. 
+  <br><br><br>
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    number_sections: false
+    code_folding: show
+    theme: cerulean
+---
+
+## Quick Peek Under The Hood: How DESeq2 Works
+
+Because the data is not normally distributed and exhibits over-dispersion, a negative binomial generalized linear model is used to interpret the data. The `DESeq` function thus both takes data and stores results in a `DESeqDataSet` (dds) object. This object has 3 parameters:
+
+1.  **countData**: A matrix of raw read counts.
+2.  **colData**: A dataframe containing the experimental conditions information for each sample.
+3.  **design**: A formula specifying how counts depend on variables in `colData`.
+
+The function then performs the following main tasks:
+
+1.  Gene-wise estimation of size factors for normalization to overcome counts variation in the form of **library size** and **library composition** differences using the median of ratios method.
+2.  Gene-wise estimation of dispersion factor used in predicting the Negative Binomial distribution of counts by using max likelihood estimation with points shrunk towards the estimated value curve. **(first elimination of false positives happens here)**\
+3.  The function then uses the **colData**, **Design** and **Size factor** to fit a linear model and predict an expected true concentration of fragments per sample in the form of Log2 fold change.
+4.  This is then followed by a Wald test to identify significantly differentially expressed genes based on Benjamini-Hochberg Method p- adjusted values.
+5.  Allows you to use an MA plot to visualize the proportion and extremity of DEGs in the dataset based on a value of alpha(significance threshold) for your choice(default 0.1).
+6.  Allows you to use it's output objects to perform further visualizations and analyeses. I did Volcano Plots, Heatmaps, PCA and Dispersion Plots.
+
+## Downlaoding And Wrangling Practice Data
+
+```{r load the airway library, message = FALSE}
+library(airway) # load in the airway librarry with the dataset
+```
+
+```{r generate sample info}
+data(airway) # load in the dataset
+
+sample_info <- as.data.frame(colData(airway))
+# subset the columns of interest, cellLine and dexamethasone treatment status
+sample_info <- sample_info[,c(2,3)] 
+
+# change the treatment status names to be more readable
+sample_info$dex <- gsub('trt', 'treated', sample_info$dex)
+sample_info$dex <- gsub('untrt', 'untreated', sample_info$dex)
+
+# change the column names to be more readable
+names(sample_info) <- c('cellLine', 'dexamethasone')
+write.table(sample_info, file = "sample_info.csv", sep = ',', col.names = T, row.names = T,
+            quote = F)
+
+# save the csv
+countsData <- assay(airway)
+write.table(countsData, file = "counts_data.csv", sep = ',', col.names = T, row.names = T, quote = F)
+```
+
+## Differential gene expression analysis with DESeq2
+
+### Creating the dds Object
+
+```{r load the libraries, message = FALSE}
+# load the libraries
+library(DESeq2)
+library(tidyverse)
+library(pheatmap)
+library(EnhancedVolcano)
+library(RColorBrewer)
+```
+
+```{r differential gene expression analysis with DESeq2}
+# Step 1: preparing count data ----------------------
+
+# read in counts data
+counts_data <- read.csv("counts_data.csv")
+# head(counts_data)
+
+# check the counts data for duplicated gene IDs
+sum(duplicated(counts_data))
+# Even if there are any, removing them is not always the right call.These may be deliberate technical replicates to improve variability and reliability of results
+
+# check the counts data for NAs
+any(is.na(counts_data)) # What is done about NAs?? Research Later!!!
+
+# read in sample info - determine treated vs untreated samples in counts_data
+colData <- read.csv("sample_info.csv")
+
+# making sure the row names in colData matches to column names in counts_data
+all(colnames(counts_data) %in% rownames(colData))
+
+# are they in the same order? (If they are not in order DESeq func. will give an error)
+all(colnames(counts_data) == rownames(colData))
+
+# Step 2: construct a DESeqDataSet object ----------------------
+
+dds <- DESeqDataSetFromMatrix(countData = counts_data,
+                              colData = colData,
+                              design = ~ dexamethasone)
+# countsData data.frame inputs are coerced to matrix internally by the function
+
+# pre-filtering: removing rows with low gene counts
+# keeping rows that have at least 10 reads total
+keep <- rowSums(counts(dds)) >= 10 # counts() extracts the count matrix from a dds
+dds <- dds[keep,] # keep the rows with above threshold gene counts(keep == TRUE)
+
+# set the factor level 
+# (Dummy variables to convert categorical data into numerical data for inclusion in the linear model)
+# Here the reference level, ie. the Beta0 category is assigned
+dds$dexamethasone <- relevel(dds$dexamethasone, ref = "untreated")
+
+# Step 3: Run DESeq ----------------------
+# Here DESeq calculates all the statistical parameters it needs to work and stores them in the dds object 
+# the raw counts are not altered in any way
+# You can obtain normalized counts by specifying normalized = TRUE in the counts() function.
+dds <- DESeq(dds)
+
+# Explore Results ----------------------
+# View(counts(dds)) # view raw counts
+# View(counts(dds, normalized = TRUE)) # view normalized counts. Can you see the differences?
+
+res <- results(dds)
+# res # check the results for the DESeq gene wise operations 
+# summary(res) # check the summary statistics for the results
+
+# make the summary stats only include results for genes with padj value of less than 0.01
+res0.01 <- results(dds, alpha = 0.01) 
+# summary(res0.01)
+
+# contrasts
+resultsNames(dds)
+# e.g.: treated_4hrs, treated_8hrs, untreated
+# for example results(dds, contrast = c(treated_4hrs, treated_8hrs, untreated))
+```
+
+### Making an MA Plot
+
+```{r making an MA plot}
+# MA plot
+plotMA(res0.01, main = "MA Plot for Genes with Padj <= 0.01") 
+plotMA(res, main = "MA Plot for All Genes")
+# genes with high mean of normalized counts and log2FC are interesting to look into
+
+# Fancy more Detailed MA plot
+plotMA(res, cex = 0.7, ylim = c(-10,10), main = "Fancier MA Plot for All Genes")
+abline(h = c(-1,1), col = "red", lwd = 3) 
+# This plot has greater Log2FC axis limits and red lines to indicate Log2FC > -1 & 1
+```
+
+### Making a Dispersion Plot
+
+```{r Making a A Dispersion Plot}
+# Dispersion Plot
+# plots the gene-wise dispersion estimates together with the fitted mean-dispersion relationship.
+plotDispEsts(dds, main = "Dispersion Plot")
+```
+
+```{r Making a PCA}
+# Principle Component Analysis Plot (PCA)
+# Shows us the similarities between samples per gene relative to the two genes most responsible for the overall variation
+rld <- rlogTransformation(dds, blind = FALSE) # (Regularized log transformation) normalize the variances with this for better plots, ie it gives smaller distances thus better shows connections for the PCA algorithm
+hist(assay(rld)) # Histogram to check for successful normalization. Data visualization must be roughly normal
+PCA1 <- plotPCA(rld, intgroup = "dexamethasone")
+PCA1 + geom_text(aes(label = name), size = 2.5) + ggtitle("PCA Plot")
+```
+
+### Making a Volcano Plot
+
+```{r Making a Volcano Plot}
+# Volcano Plot
+# Visualizes significance and log2FC on the same plot, allowing further selection of interesting genes
+EnhancedVolcano(res,
+                lab = rownames(res),
+                x = 'log2FoldChange',
+                y = 'pvalue')
+
+# Fancy more detailed Volcano Plot
+EnhancedVolcano(res,
+                lab = rownames(res),
+                x = 'log2FoldChange',
+                y = 'pvalue',
+                title = 'Dexamethasone Treatment vs. Control',
+                subtitle = NULL,
+                caption = paste0("total = ", nrow(res), " genes"),
+                pCutoff = 10e-4,
+                FCcutoff = 0.5,
+                pointSize = 3.0,
+                labSize = 4.0)
+```
+
+### Making Heatmaps
+
+```{r Makking Heatmaps}
+# Heat map
+# HEATMAP SUMMARY
+# STEP 1: Scale the Data(either per gene, per sample, or globally)(answers the question 'high  or low relative to what?')
+# STEP 2: Cluster the data(either by gene, or sample or both)
+ 
+# Heat map type 1: Between sample distance clustering heat map
+# Here there is need to specially calculate distance between samples so we calculate distance manually then feed into the pheatmap() function.
+sampleDists <- dist(t(assay(rld))) # calculates the euclidean (by default but changeable) distances between samples
+# t() transposes the matrix from assay() so that the distances are calculated between columns not rows
+sampleDistMatrix <- as.matrix(sampleDists) # converts these results onto a matrix
+
+colors <- colorRampPalette( rev(brewer.pal(9, "Blues")) )(255) # generate a color palette
+
+pheatmap(sampleDistMatrix,
+         clustering_distance_rows = sampleDists,
+         clustering_distance_cols = sampleDists,
+         annotation = colData, 
+         color = colors,
+         main = "Between Sample Distance Based Clustering Heatmap") # makes the axes the same to show sample-sample clustering
+
+# Heat map type 2: Hierarchical Euclidean Distance clustering of the top 20 genes and their samples 
+top_genes <- res[order(res$padj),][1:20,] # order the res object by padj value and take the top 20 genes
+
+top_genes <- row.names(top_genes) #gets and stores the names of the 20 genes from the dataframe row names
+
+pheatmap(assay(rld)[top_genes,], cluster_rows = TRUE, show_rownames = TRUE, cluster_cols = TRUE, fontsize = 8,
+         annotation = colData, main = "Gene And Sample H-Clustering Heatmap Of The Top 20 Counts")
+
+# Heat map type 3: Hierarchical z score clustering of the top 20 genes and their samples 
+# z score scaling(normalization) of RNASeq read counts helps to tightly group the data, thus reducing the range of shades of color needed
+# to be used to tell gene expression apart. This makes them easier to see
+cal_z_score <- function(x){(x - mean(x))/sd(x)}
+
+z_score_all <- t(apply(counts(dds, normalized = TRUE), 1, cal_z_score))
+
+z_score_subset <- z_score_all[top_genes, ]
+
+pheatmap(z_score_subset, cluster_rows = TRUE, show_rownames = TRUE, cluster_cols = TRUE, fontsize = 8,
+         annotation = colData, main = "Gene and Sample Z-score Clustering Of The Top 20 Counts")
+```
+
+
+### Addtion Interactions
+Interaction terms can be added to the design formula, in order to test, for example, if the log2 fold change attributable to a given condition is different based on another factor, for example if the condition effect differs across genotype.
+
+```{r}
+
+```
+
