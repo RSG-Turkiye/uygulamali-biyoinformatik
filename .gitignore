@@ -10,11 +10,14 @@ Thumbs.db
 .idea/
 
 # R / RStudio
-.Rhistory
-.RData
-.RDataTmp
-.Rproj.user/
-.Ruserdata
+*.Rhistory
+*.RData
+*.Rproj.user
+*.RData*
+*.positai
+*.Rproj
+*.Ruserdata
+.idea/
 
 # Positron
 .positron/

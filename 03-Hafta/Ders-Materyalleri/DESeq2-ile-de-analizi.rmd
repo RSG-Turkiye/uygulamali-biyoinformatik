@@ -19,6 +19,75 @@ output:
     theme: cerulean
 ---
 
+## Çalışma ortamının hazırlanması
+
+### Paketlerin kurulması
+
+İlk kullanımda eksik paketleri kurmak için aşağıdaki bloğu elle çalıştırın.
+Kurulum internet bağlantısı gerektirir. **Knit** sırasında bu blok atlanır.
+R ve RStudio kurulumu için [kurulum rehberine](DESeq2-kurulum-gereksinimleri.md) bakın.
+
+```{r paketleri-kur, eval=FALSE}
+cran_packages <- c("BiocManager", "knitr", "rmarkdown", "tidyverse",
+                   "pheatmap", "RColorBrewer")
+bioc_packages <- c("DESeq2", "EnhancedVolcano", "AnnotationDbi", "org.Hs.eg.db",
+                   "clusterProfiler", "enrichplot", "GEOquery")
+
+missing_cran <- setdiff(cran_packages, rownames(installed.packages()))
+if (length(missing_cran) > 0L) {
+  install.packages(missing_cran, repos = "https://cloud.r-project.org")
+}
+
+missing_bioc <- setdiff(bioc_packages, rownames(installed.packages()))
+if (length(missing_bioc) > 0L) {
+  BiocManager::install(missing_bioc, ask = FALSE, update = FALSE)
+}
+```
+
+### R oturumunun hazırlanması
+
+Analizi blok blok çalıştırıyorsanız isteğe bağlı temizleme bloğunu oturumun
+başında elle çalıştırabilirsiniz. Bu blok R çalışma alanındaki görünür ve
+gizli nesneleri siler. **Knit** sırasında bu blok atlanır.
+
+```{r ortami-temizle, eval=FALSE}
+rm(list = ls(all.names = TRUE))
+invisible(gc())
+```
+
+```{r oturum-ayarlari}
+# Sayıları yazdırırken bilimsel gösterimden kaçının.
+options(scipen = 999, stringsAsFactors = FALSE, dplyr.summarise.inform = FALSE)
+
+# Rastgelelik içeren adımları tekrarlanabilir kılın.
+set.seed(123)
+```
+
+### Paketlerin yüklenmesi
+
+Paketleri kurduktan sonra her yeni R oturumunda aşağıdaki bloğu çalıştırın.
+
+```{r paketleri-yukle, message=FALSE}
+library(DESeq2)
+library(tidyverse)
+library(pheatmap)
+library(EnhancedVolcano)
+library(RColorBrewer)
+library(AnnotationDbi)
+library(org.Hs.eg.db)
+library(clusterProfiler)
+library(enrichplot)
+```
+
+```{r setup, include=FALSE}
+# Bir kod bloğunda hata oluşursa belge oluşturmayı durdurun.
+knitr::opts_chunk$set(error = FALSE)
+```
+
+Ders dosyaları, R Markdown dosyasının yanındaki `data` ve `assets`
+klasörlerinden okunur. Kod bloklarını elle çalıştırırken çalışma dizini bu
+R Markdown dosyasının bulunduğu klasör olmalıdır.
+
 ## DESeq2 nasıl çalışır?
 
 `DESeqDataSetFromMatrix()`, `DESeqDataSet` nesnesini (`dds`) üç girdiden oluşturur.
@@ -46,7 +115,9 @@ saptanamayacak kadar düşük olabilir. Filtrelenmemiş `airway` sayım matrisin
 gen–örnek değerlerinin %61,1'i sıfırdır. 30.208 genin sayımı sekiz örneğin
 tamamında sıfırdır.
 
-![airway veri setinde kaç örnekte sıfır sayım görüldüğüne göre genlerin dağılımı.](assets/bulk-rnaseq-zero-counts.png)
+```{r sifir-sayim-sekli, echo=FALSE, fig.align='center', out.width='90%', fig.cap="airway veri setinde kaç örnekte sıfır sayım görüldüğüne göre genlerin dağılımı."}
+knitr::include_graphics("assets/bulk-rnaseq-zero-counts.png")
+```
 
 **Sıfır şişkinliği** (*zero inflation*), belirli bir sayım modelinin öngördüğünden
 daha fazla sıfır gözlenmesidir. Grafikte farklı ifade düzeylerine sahip genler
@@ -67,7 +138,9 @@ yayılım parametresi `α` olan bir genin varyansı `μ + αμ²` olur. DESeq2, 
 yayılımını tahmin ederken diğer genlerden de bilgi kullanır.
 [DESeq2 yöntem makalesi](https://pmc.ncbi.nlm.nih.gov/articles/PMC4302049/)
 
-![Ortalaması dört olan Poisson ve negatif binom dağılımları. Negatif binom dağılımında sıfır ve yüksek sayımların olasılığı daha fazladır.](assets/negative-binomial-count-model.png)
+```{r negatif-binom-sekli, echo=FALSE, fig.align='center', out.width='90%', fig.cap="Ortalaması dört olan Poisson ve negatif binom dağılımları. Negatif binom dağılımında sıfır ve yüksek sayımların olasılığı daha fazladır."}
+knitr::include_graphics("assets/negative-binomial-count-model.png")
+```
 
 ### Geometrik ortalamayla normalizasyon
 
@@ -80,7 +153,9 @@ referans oluşturur.
 3. Her örnek için oranların medyanını alın. Bu değer örneğin büyüklük faktörüdür
    (*size factor*). Normalize sayımı elde etmek için ham sayımı bu faktöre bölün.
 
-![Dört gen ve iki örnekle normalizasyon hesabı. Oranların medyanı A için 0,5 ve B için 2 verir. Referansı sıfır olan gen büyüklük faktörü hesabına katılmaz.](assets/deseq2-median-of-ratios.png)
+```{r normalizasyon-sekli, echo=FALSE, fig.align='center', out.width='90%', fig.cap="Dört gen ve iki örnekle normalizasyon hesabı. Oranların medyanı A için 0,5 ve B için 2 verir. Referansı sıfır olan gen büyüklük faktörü hesabına katılmaz."}
+knitr::include_graphics("assets/deseq2-median-of-ratios.png")
+```
 
 Geometrik ortalama her gen için ortak bir referans sağlar. Medyan, genler
 arasındaki tipik ölçek farkını tahmin eder. Yöntem, ifade değişimleri genlerin
@@ -162,18 +237,6 @@ write.csv(sample_info, "data/sample-info.csv", quote = FALSE)
 ## DESeq2 ile diferansiyel gen ifadesi analizi
 
 ### DESeqDataSet nesnesinin oluşturulması
-
-```{r paketleri-yukle, message=FALSE}
-library(DESeq2)
-library(tidyverse)
-library(pheatmap)
-library(EnhancedVolcano)
-library(RColorBrewer)
-library(AnnotationDbi)
-library(org.Hs.eg.db)
-library(clusterProfiler)
-library(enrichplot)
-```
 
 ```{r deseq2-analizi}
 # 1. Sayım verisini hazırlayın.
@@ -262,7 +325,9 @@ istatistikleri toplamına oranı kadar artar. Gen **küme dışındaysa** (*miss
 skor, `1 / küme dışındaki gen sayısı` kadar azalır. Artışların toplamı +1,
 azalışların toplamı −1 olduğu için listenin sonunda skor yeniden sıfır olur.
 
-![On örnek gen için ağırlıklı GSEA skoru. Sıfırdan en büyük sapma üçüncü sırada görülür ve ES +0,78 olur.](assets/gsea-running-enrichment-score.png)
+```{r gsea-sekli, echo=FALSE, fig.align='center', out.width='90%', fig.cap="On örnek gen için ağırlıklı GSEA skoru. Sıfırdan en büyük sapma üçüncü sırada görülür ve ES +0,78 olur."}
+knitr::include_graphics("assets/gsea-running-enrichment-score.png")
+```
 
 **Zenginleşme skoru (ES)**, birikimli skorun sıfırdan en uzak değeridir ve
 işareti korunur. Pozitif bir ES, kümedeki genlerin listenin başında, yani
@@ -480,3 +545,14 @@ pheatmap(z_score_subset, cluster_rows = TRUE, show_rownames = TRUE,
 Model formülüne etkileşim terimleri eklenebilir. Örneğin bir etkileşim
 terimiyle, bir koşulun yol açtığı log₂ kat değişiminin genotipe göre değişip
 değişmediği sınanabilir.
+
+## Oturum bilgileri
+
+Analizin sonunda `sessionInfo()` çıktısını rapora ekleyin. Bu çıktı, analizin
+yürütüldüğü R sürümünü, işletim sistemini ve yüklenen paketlerin sürümlerini
+kaydeder. Analizi tekrarlarken veya farklı sonuçların nedenini araştırırken
+iki oturumun çalışma ortamını karşılaştırabilirsiniz.
+
+```{r oturum-bilgileri}
+sessionInfo()
+```
