@@ -1,13 +1,13 @@
 ---
-title: "Ekiz Lab Internship Week 1 Assignment 1: Vignette Assisted DE Analysis With DESeq2"
+title: "Ekiz Lab Stajı, 1. Hafta, 1. Ödev — DESeq2 Kılavuzuyla Diferansiyel Gen İfadesi Analizi"
 author: "Kurayi Chawatama"
 date: "`r Sys.Date()`"
+lang: tr
 abstract: |
-  DESeq2 is a library in R whose most basic task is to detect Differentially
-  Expressed Genes. It processes count data from RNASeq, reported as tables with
-  numbers of sequence fragments for each gene. It then performs quantification 
-  and statistical inference of systematic change between or within conditons.
-  It does this using negative binomial generalized linear models. 
+  DESeq2, diferansiyel ifade edilen genleri belirlemek için kullanılan bir R
+  paketidir. RNA-seq verisinde her gen için sayılan dizi parçalarını girdi
+  olarak alır. Koşullar arasındaki ifade değişimlerini tahmin etmek ve
+  sınamak için negatif binom genelleştirilmiş doğrusal modelleri kullanır.
   <br><br><br>
 output:
   html_document:
@@ -19,35 +19,92 @@ output:
     theme: cerulean
 ---
 
-## Quick Peek Under The Hood: How DESeq2 Works
+## DESeq2 nasıl çalışır?
 
-Because the data is not normally distributed and exhibits over-dispersion, a negative binomial generalized linear model is used to interpret the data. The `DESeq` function thus both takes data and stores results in a `DESeqDataSet` (dds) object. This object has 3 parameters:
+`DESeqDataSetFromMatrix()`, `DESeqDataSet` nesnesini (`dds`) üç girdiden oluşturur.
 
-1.  **countData**: A matrix of raw read counts.
-2.  **colData**: A dataframe containing the experimental conditions information for each sample.
-3.  **design**: A formula specifying how counts depend on variables in `colData`.
+1. **`countData`** — Ham okuma sayımlarının matrisi.
+2. **`colData`** — Her örnek için deney koşullarını içeren veri çerçevesi.
+3. **`design`** — Sayımların `colData` içindeki değişkenlerle ilişkisini belirten model formülü.
 
-The function then performs the following main tasks:
+`DESeq()` şu adımları uygular.
 
-1.  Gene-wise estimation of size factors for normalization to overcome counts variation in the form of **library size** and **library composition** differences using the median of ratios method.
-2.  Gene-wise estimation of dispersion factor used in predicting the Negative Binomial distribution of counts by using max likelihood estimation with points shrunk towards the estimated value curve. **(first elimination of false positives happens here)**\
-3.  The function then uses the **colData**, **Design** and **Size factor** to fit a linear model and predict an expected true concentration of fragments per sample in the form of Log2 fold change.
-4.  This is then followed by a Wald test to identify significantly differentially expressed genes based on Benjamini-Hochberg Method p- adjusted values.
-5.  Allows you to use an MA plot to visualize the proportion and extremity of DEGs in the dataset based on a value of alpha(significance threshold) for your choice(default 0.1).
-6.  Allows you to use it's output objects to perform further visualizations and analyeses. I did Volcano Plots, Heatmaps, PCA and Dispersion Plots.
+1. Etkin kütüphane büyüklüklerindeki farkları hesaba katmak için oranların medyanı
+   yöntemiyle **her örnek için bir büyüklük faktörü** tahmin eder.
+2. Her gen için bir yayılım parametresi (`dispersion`) tahmin eder. Ortalama ile
+   yayılım arasındaki eğilimi kullanarak bu tahminleri kararlı hâle getirir.
+3. Model formülünü ve büyüklük faktörlerini kullanarak ham sayımlara negatif binom
+   genelleştirilmiş doğrusal modeli uydurur ve log₂ kat değişimlerini tahmin eder.
+4. Varsayılan olarak Wald testi uygular. `results()`, p değerlerini ve
+   Benjamini–Hochberg yöntemiyle düzeltilmiş p değerlerini verir.
 
-## Practice data
+### Bulk RNA-seq verisinde sıfır sayımlar
 
-The original study is Himes et al., *RNA-Seq Transcriptome Profiling Identifies
-CRISPLD2 as a Glucocorticoid Responsive Gene that Modulates Cytokine Function
-in Airway Smooth Muscle Cells* ([PLOS ONE](https://doi.org/10.1371/journal.pone.0099625)).
-The corresponding GEO series is [GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778).
+Sıfır sayım, ilgili örnekte o gene hiçbir okuma atanmamış olması demektir.
+Gen ifade edilmiyor olabilir veya ifade düzeyi, o dizileme derinliğinde
+saptanamayacak kadar düşük olabilir. Filtrelenmemiş `airway` sayım matrisinde
+gen–örnek değerlerinin %61,1'i sıfırdır. 30.208 genin sayımı sekiz örneğin
+tamamında sıfırdır.
 
-The following optional code shows how the full sample metadata can be obtained
-directly from GEO. It is disabled during knitting so that the workshop can run
-from the included files without requiring a network connection.
+![airway veri setinde kaç örnekte sıfır sayım görüldüğüne göre genlerin dağılımı.](assets/bulk-rnaseq-zero-counts.png)
 
-```{r download metadata from GEO, eval=FALSE}
+**Sıfır şişkinliği** (*zero inflation*), belirli bir sayım modelinin öngördüğünden
+daha fazla sıfır gözlenmesidir. Grafikte farklı ifade düzeylerine sahip genler
+bir arada gösterilir. Bu nedenle grafikteki yüksek sıfır oranı tek başına
+sıfır şişkinliğini belirlemeye yetmez. Negatif binom modelinde beklenen sayım
+düşük olduğunda sıfır gözleme olasılığı yüksek olabilir. DESeq2, bulk RNA-seq
+sayımları için bu modeli kullanır.
+[Gözlem ağırlıkları ve sıfır şişkinliği](https://pmc.ncbi.nlm.nih.gov/articles/PMC6251479/)
+
+### Negatif binom modeli neden kullanılır?
+
+Okuma sayımları negatif olmayan tam sayılardır. Poisson modelinde varyans
+ortalamaya eşittir. Deney tasarımı ve dizileme derinliği hesaba katıldığında
+bile bir genin sayımları biyolojik tekrarlar arasında Poisson modelinin
+öngördüğünden daha fazla değişkenlik gösterebilir. Negatif binom modeli bu
+**aşırı yayılımı** (*overdispersion*) modelleyebilir. Beklenen sayımı `μ` ve
+yayılım parametresi `α` olan bir genin varyansı `μ + αμ²` olur. DESeq2, her genin
+yayılımını tahmin ederken diğer genlerden de bilgi kullanır.
+[DESeq2 yöntem makalesi](https://pmc.ncbi.nlm.nih.gov/articles/PMC4302049/)
+
+![Ortalaması dört olan Poisson ve negatif binom dağılımları. Negatif binom dağılımında sıfır ve yüksek sayımların olasılığı daha fazladır.](assets/negative-binomial-count-model.png)
+
+### Geometrik ortalamayla normalizasyon
+
+DESeq2'nin varsayılan **oranların medyanı** yöntemi, örnekler arasında bir
+referans oluşturur.
+
+1. Her gen için tüm örneklerdeki ham sayımların geometrik ortalamasını hesaplayın.
+2. Her örnekte bir genin ham sayımını o genin referansına bölün. Geometrik
+   ortalaması sıfır olan genleri oran hesabına katmayın.
+3. Her örnek için oranların medyanını alın. Bu değer örneğin büyüklük faktörüdür
+   (*size factor*). Normalize sayımı elde etmek için ham sayımı bu faktöre bölün.
+
+![Dört gen ve iki örnekle normalizasyon hesabı. Oranların medyanı A için 0,5 ve B için 2 verir. Referansı sıfır olan gen büyüklük faktörü hesabına katılmaz.](assets/deseq2-median-of-ratios.png)
+
+Geometrik ortalama her gen için ortak bir referans sağlar. Medyan, genler
+arasındaki tipik ölçek farkını tahmin eder. Yöntem, ifade değişimleri genlerin
+bir bölümüyle sınırlı olduğunda veya artışlar ve azalışlar dengeli olduğunda
+iyi çalışır. Örnekte, normalizasyon 1. ve 2. genlerdeki ortak kütüphane ölçeği
+farkını giderir. 3. gendeki dört katlık fark korunur. 4. gen yalnızca büyüklük
+faktörü tahminine katılmaz ve sıfır sayımı bölme işleminden sonra da sıfır
+kalır. DESeq2 modeli ham sayımlara uydurur ve büyüklük faktörlerini beklenen
+sayımların hesabına katar.
+[DESeq2 normalizasyon belgeleri](https://www.bioconductor.org/packages/devel/bioc/manuals/DESeq2/man/DESeq2.pdf)
+
+## Uygulama verisi
+
+Uygulama, Himes ve arkadaşlarının hava yolu düz kası hücrelerinde
+glukokortikoide yanıt veren CRISPLD2 genini incelediği RNA-seq çalışmasına
+dayanır. Çalışmanın verileri GEO'da GSE52778 erişim numarasıyla yayımlanmıştır.
+[Çalışma makalesi](https://doi.org/10.1371/journal.pone.0099625),
+[GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778)
+
+Aşağıdaki isteğe bağlı kod, örnek üst verisinin tamamını GEO'dan indirmeyi
+gösterir. Belge oluşturulurken bu kod bloğu çalıştırılmaz. Uygulama,
+depodaki dosyalarla internet bağlantısı olmadan yürütülebilir.
+
+```{r geo-ust-verisi, eval=FALSE}
 library(GEOquery)
 
 geo <- getGEO("GSE52778", GSEMatrix = TRUE)[[1]]
@@ -55,59 +112,58 @@ geo_metadata <- pData(geo)
 write.csv(geo_metadata, "data/GSE52778-GEO-full-metadata.csv", quote = FALSE)
 ```
 
-The count matrix and the full sample metadata were exported once from the
-Bioconductor `airway` dataset and are included in the `data` folder. We will
-keep the full metadata table, then make the smaller metadata table needed by
-DESeq2. This keeps the workshop reproducible without requiring an `airway` call
-during the lesson.
+Sayım matrisi ve örnek üst verileri `data` klasöründe bulunur. Üst veri
+tablosunun tamamını saklayıp DESeq2 için gereken sütunlarla daha küçük bir
+tablo oluşturacağız. Bu dosyalar sayesinde ders sırasında `airway` paketini
+yüklemeden aynı analizi çalıştırabiliriz.
 
-### Data provenance and preprocessing
+### Verinin kaynağı ve ön işleme
 
-The sample metadata comes from GEO series GSE52778. The included count matrix
-is the processed raw-count matrix distributed with the Bioconductor `airway`
-dataset. DESeq2 requires raw integer counts, so the GEO supplementary FPKM
-matrix is not used as an input here. Reconstructing a raw count matrix directly
-from the SRA reads requires read downloading, quality control, alignment or
-quantification, and gene-level counting. That compute-intensive preprocessing
-is a separate downstream workflow that we will cover in the next lesson.
+Örnek üst verisinin kaynağı GEO'nun GSE52778 serisidir. Gen düzeyindeki tam
+sayı sayımları Bioconductor'ın `airway` veri setinden gelir. Bu sayımlar,
+dizileme okumaları işlenerek elde edilmiştir. Derste *ham sayım* ifadesi,
+DESeq2 normalizasyonu öncesindeki bu sayımları belirtir. GEO'nun ek dosya
+olarak sunduğu FPKM matrisi normalize edilmiş değerler içerir. Sayım matrisini
+SRA okumalarından elde etmek için okumaları indirmek, kalite kontrolü yapmak,
+hizalama veya miktar tahmini yapmak ve gen düzeyinde sayım elde etmek gerekir.
+Bu ön işleme adımlarını sonraki derste ele alacağız.
 
-```{r clean airway metadata}
-# Start with the complete metadata table exported from airway.
+```{r airway-ust-verisi}
+# airway veri setindeki örneklere ait üst verinin tamamını okuyun.
 airway_metadata <- read.csv("data/GSE52778-GEO-full-metadata.csv",
                             check.names = FALSE)
 airway_metadata
 
-# Link GEO sample accessions to the SRA run IDs used as count-matrix columns.
+# GEO örneklerini, sayım matrisinin sütunlarındaki SRA çalıştırma kimlikleriyle eşleştirin.
 geo_to_run <- read.csv("data/airway-sample-metadata.csv",
                        row.names = 1, check.names = FALSE)
 airway_metadata$run <- geo_to_run$Run[match(airway_metadata$geo_accession,
                                             geo_to_run$SampleName)]
 
-# GEO contains four treatment groups. The count matrix used here contains the
-# eight untreated and dexamethasone samples, so exclude albuterol samples.
+# GEO'da dört tedavi grubu vardır. Sayım matrisi, deksametazon ve kontrol
+# gruplarındaki sekiz örneği içerir. Albuterol içeren grupları dışarıda bırakın.
 airway_metadata <- airway_metadata[airway_metadata$treatment %in%
                                    c("Untreated", "Dexamethasone"), ]
 
-# Keep the experimental factors needed for this comparison.
+# Karşılaştırma için gereken sütunları saklayın.
 sample_info <- airway_metadata[, c("run", "cellLine", "treatment")]
 rownames(sample_info) <- sample_info$run
 sample_info$run <- NULL
 
-# Make the labels easier to read in the analysis and plots.
+# Analizde kullanılacak grup etiketlerini ve sütun adını tanımlayın.
 sample_info$treatment <- sub("Dexamethasone", "treated", sample_info$treatment)
 sample_info$treatment <- sub("Untreated", "untreated", sample_info$treatment)
 names(sample_info)[names(sample_info) == "treatment"] <- "dexamethasone"
 
-# Save the cleaned metadata used by the DESeq2 section below.
+# DESeq2 bölümünde kullanılacak üst veriyi kaydedin.
 write.csv(sample_info, "data/sample-info.csv", quote = FALSE)
 ```
 
-## Differential gene expression analysis with DESeq2
+## DESeq2 ile diferansiyel gen ifadesi analizi
 
-### Creating the dds Object
+### DESeqDataSet nesnesinin oluşturulması
 
-```{r load the libraries, message = FALSE}
-# load the libraries
+```{r paketleri-yukle, message=FALSE}
 library(DESeq2)
 library(tidyverse)
 library(pheatmap)
@@ -119,86 +175,111 @@ library(clusterProfiler)
 library(enrichplot)
 ```
 
-```{r differential gene expression analysis with DESeq2}
-# Step 1: preparing count data ----------------------
-
-# read in counts data. The first column contains gene IDs.
+```{r deseq2-analizi}
+# 1. Sayım verisini hazırlayın.
+# İlk sütun gen kimliklerini içerir ve satır adları olarak okunur.
 counts_data <- read.csv("data/counts-data.csv", row.names = 1, check.names = FALSE)
-# head(counts_data)
 
-# check the counts data for duplicated gene IDs
+# Sayım desenleri aynı olan satırları sayın. Farklı genlerin sayımları aynı olabilir.
 sum(duplicated(counts_data))
-# Even if there are any, removing them is not always the right call.These may be deliberate technical replicates to improve variability and reliability of results
 
-# check the counts data for NAs
-any(is.na(counts_data)) # What is done about NAs?? Research Later!!!
+# Eksik değer olup olmadığını kontrol edin.
+any(is.na(counts_data))
 
-# read in sample info - determine treated vs untreated samples in counts_data
+# Deksametazon verilen örnekleri ve kontrol örneklerini tanımlayan tabloyu okuyun.
 colData <- read.csv("data/sample-info.csv", row.names = 1, check.names = FALSE)
 
-# making sure the row names in colData matches to column names in counts_data
+# Her sayım sütununa karşılık bir üst veri satırı olduğunu kontrol edin.
 all(colnames(counts_data) %in% rownames(colData))
 
-# are they in the same order? (If they are not in order DESeq func. will give an error)
+# Sayım sütunlarının ve üst veri satırlarının aynı sırada olduğunu kontrol edin.
 all(colnames(counts_data) == rownames(colData))
 
-# Step 2: construct a DESeqDataSet object ----------------------
-
+# 2. DESeqDataSet nesnesini oluşturun.
 dds <- DESeqDataSetFromMatrix(countData = counts_data,
                               colData = colData,
                               design = ~ dexamethasone)
-# countsData data.frame inputs are coerced to matrix internally by the function
 
-# pre-filtering: removing rows with low gene counts
-# keeping rows that have at least 10 reads total
-keep <- rowSums(counts(dds)) >= 10 # counts() extracts the count matrix from a dds
-dds <- dds[keep,] # keep the rows with above threshold gene counts(keep == TRUE)
+# Örnekler genelinde toplam sayımı en az 10 olan genleri tutun.
+keep <- rowSums(counts(dds)) >= 10
+dds <- dds[keep, ]
 
-# set the factor level 
-# (Dummy variables to convert categorical data into numerical data for inclusion in the linear model)
-# Here the reference level, ie. the Beta0 category is assigned
+# Modelde kontrol grubunu referans düzeyi olarak seçin.
 dds$dexamethasone <- relevel(dds$dexamethasone, ref = "untreated")
 
-# Step 3: Run DESeq ----------------------
-# Here DESeq calculates all the statistical parameters it needs to work and stores them in the dds object 
-# the raw counts are not altered in any way
-# You can obtain normalized counts by specifying normalized = TRUE in the counts() function.
+# 3. Modeli uydurun ve testi uygulayın.
+# DESeq() ham sayımları değiştirmeden tahminleri dds nesnesinde saklar.
+# Normalize sayımlara counts(dds, normalized = TRUE) ile erişebilirsiniz.
 dds <- DESeq(dds)
 
-# Explore Results ----------------------
-# View(counts(dds)) # view raw counts
-# View(counts(dds, normalized = TRUE)) # view normalized counts. Can you see the differences?
-
 res <- results(dds)
-# res # check the results for the DESeq gene wise operations 
-# summary(res) # check the summary statistics for the results
+# summary(res) # Gen düzeyindeki sonuçların özeti.
 
-# make the summary stats only include results for genes with padj value of less than 0.01
-res0.01 <- results(dds, alpha = 0.01) 
+# Özet ve MA grafiğinde kullanılacak anlamlılık eşiğini 0,01 olarak belirleyin.
+res0.01 <- results(dds, alpha = 0.01)
 # summary(res0.01)
 
-# contrasts
+# Modeldeki katsayı adlarını görüntüleyin.
 resultsNames(dds)
-# e.g.: treated_4hrs, treated_8hrs, untreated
-# for example results(dds, contrast = c(treated_4hrs, treated_8hrs, untreated))
+# Tedavi grubunu kontrol grubuyla açıkça karşılaştırmak için
+# results(dds, contrast = c("dexamethasone", "treated", "untreated"))
 ```
 
-## Pathway-level interpretation with GSEA and ORA
+### Ham ve normalize sayımların karşılaştırılması
 
-Differential expression results are easier to interpret when genes are
-considered together as pathways. GSEA uses the complete ranked gene list,
-whereas over-representation analysis (ORA) tests a selected list of genes,
-such as significantly changed genes.
+İki panelde filtrelemeden geçen aynı genler, aynı örnek sırası, aynı gösterim
+dönüşümü ve aynı y ekseni kullanılır. `log2(sayım + 1)` dönüşümü sıfır sayımları
+grafikte tutar ve değer aralığını daraltır. Her örneği iki panelde karşılaştırarak
+sayımı örneğin büyüklük faktörüne bölmenin etkisini görebilirsiniz.
 
-```{r pathway analysis}
-# clusterProfiler uses Entrez IDs for these Gene Ontology analyses.
+```{r ham-ve-normalize-sayimlar, fig.width=10, fig.height=5}
+raw_log <- log2(counts(dds) + 1)
+normalized_log <- log2(counts(dds, normalized = TRUE) + 1)
+count_limits <- range(raw_log, normalized_log)
+
+previous_par <- par(mfrow = c(1, 2), mar = c(7, 4, 3, 1))
+boxplot(raw_log, main = "Ham sayımlar", ylim = count_limits,
+        ylab = "log2(sayım + 1)", las = 2, cex.axis = 0.8, col = "#9cdcfe")
+boxplot(normalized_log, main = "Normalize sayımlar", ylim = count_limits,
+        ylab = "log2(sayım + 1)", las = 2, cex.axis = 0.8, col = "#4ec9b0")
+par(previous_par)
+```
+
+## GSEA ve ORA ile yolak düzeyinde yorumlama
+
+Diferansiyel ifade sonuçlarını biyolojik yolaklar ve işlevler üzerinden
+yorumlamak için genleri kümeler hâlinde inceleyebiliriz. Gen kümesi
+zenginleşme analizi (GSEA), geçerli kimliği ve Wald istatistiği olan tüm
+genleri sıralar. Aşırı temsil analizi (ORA), ifadesi anlamlı biçimde değişen
+genler gibi önceden seçilmiş bir listeyi kullanır.
+
+### GSEA'da birikimli zenginleşme skoru
+
+Her gen kümesi için sıfırdan başlayın ve işaretli Wald istatistiği en yüksek
+genden en düşük olana doğru ilerleyin. Gen **kümedeyse** (*hit*) skor,
+genin mutlak Wald istatistiğinin kümedeki genlerin mutlak Wald
+istatistikleri toplamına oranı kadar artar. Gen **küme dışındaysa** (*miss*)
+skor, `1 / küme dışındaki gen sayısı` kadar azalır. Artışların toplamı +1,
+azalışların toplamı −1 olduğu için listenin sonunda skor yeniden sıfır olur.
+
+![On örnek gen için ağırlıklı GSEA skoru. Sıfırdan en büyük sapma üçüncü sırada görülür ve ES +0,78 olur.](assets/gsea-running-enrichment-score.png)
+
+**Zenginleşme skoru (ES)**, birikimli skorun sıfırdan en uzak değeridir ve
+işareti korunur. Pozitif bir ES, kümedeki genlerin listenin başında, yani
+deksametazon verilen grup yönünde yoğunlaştığını gösterir. Negatif bir ES,
+kümedeki genlerin listenin sonunda, yani kontrol grubu yönünde yoğunlaştığını
+gösterir. Aşağıdaki GSEA nokta grafiği gen kümelerinin sonuçlarını özetler.
+[GSEA algoritmasının özgün makalesi](https://software.broadinstitute.org/gsea/doc/subramanian_tamayo_gsea_pnas.pdf)
+
+```{r yolak-analizi}
+# clusterProfiler bu Gen Ontolojisi analizlerinde Entrez kimliklerini kullanır.
 entrez_ids <- mapIds(org.Hs.eg.db,
                      keys = rownames(res),
                      keytype = "ENSEMBL",
                      column = "ENTREZID",
                      multiVals = "first")
 
-# GSEA ranking. The DESeq2 Wald statistic includes both direction and strength.
+# GSEA için genleri işaretli Wald istatistiğine göre sıralayın.
 gsea_ranked <- res$stat
 names(gsea_ranked) <- unname(entrez_ids)
 gsea_ranked <- gsea_ranked[!is.na(names(gsea_ranked)) & !is.na(gsea_ranked)]
@@ -215,9 +296,10 @@ gsea_go <- gseGO(geneList = gsea_ranked,
                  verbose = FALSE)
 
 dotplot(gsea_go, showCategory = 15) +
-  ggtitle("GSEA of ranked DESeq2 genes")
+  labs(title = "Sıralanmış DESeq2 genleriyle GSEA",
+       x = "Gen oranı", size = "Gen sayısı", colour = "Düzeltilmiş p değeri")
 
-# ORA uses genes selected by adjusted p-value and fold-change thresholds.
+# ORA için genleri düzeltilmiş p değeri ve kat değişimi eşiklerine göre seçin.
 ora_ensembl <- rownames(res)[!is.na(res$padj) &
                              res$padj < 0.05 &
                              abs(res$log2FoldChange) > 1]
@@ -233,97 +315,132 @@ ora_go <- enrichGO(gene = ora_entrez,
                    readable = TRUE)
 
 dotplot(ora_go, showCategory = 15) +
-  ggtitle("ORA of significantly changed genes")
+  labs(title = "Anlamlı ifade değişimi gösteren genlerle ORA",
+       x = "Gen oranı", size = "Gen sayısı", colour = "Düzeltilmiş p değeri")
 ```
 
-### Making an MA Plot
+### MA grafiği
 
-```{r making an MA plot}
-# MA plot
-plotMA(res0.01, main = "MA Plot for Genes with Padj <= 0.01") 
-plotMA(res, main = "MA Plot for All Genes")
-# genes with high mean of normalized counts and log2FC are interesting to look into
+```{r ma-grafigi}
+# Her genin ortalama normalize sayımını ve tahmin edilen kat değişimini çizin.
+ma_xlab <- "Ortalama normalize sayım"
+ma_ylab <- "log2 kat değişimi"
+plotMA(res0.01, main = "MA grafiği (anlamlılık eşiği 0,01)",
+       xlab = ma_xlab, ylab = ma_ylab)
+plotMA(res, main = "MA grafiği (varsayılan anlamlılık eşiği)",
+       xlab = ma_xlab, ylab = ma_ylab)
 
-# Fancy more Detailed MA plot
-plotMA(res, cex = 0.7, ylim = c(-10,10), main = "Fancier MA Plot for All Genes")
-abline(h = c(-1,1), col = "red", lwd = 3) 
-# This plot has greater Log2FC axis limits and red lines to indicate Log2FC > -1 & 1
+# Y eksenini genişletin ve log2 kat değişimi için −1 ve +1 sınırlarını işaretleyin.
+plotMA(res, cex = 0.7, ylim = c(-10, 10), main = "Geniş y eksenli MA grafiği",
+       xlab = ma_xlab, ylab = ma_ylab)
+abline(h = c(-1, 1), col = "red", lwd = 3)
 ```
 
-### Making a Dispersion Plot
+### Yayılım grafiği
 
-```{r Making a A Dispersion Plot}
-# Dispersion Plot
-# plots the gene-wise dispersion estimates together with the fitted mean-dispersion relationship.
-plotDispEsts(dds, main = "Dispersion Plot")
+```{r yayilim-grafigi}
+# Gen bazındaki yayılım tahminlerini uydurulan ortalama–yayılım eğrisiyle çizin.
+dispersion_colors <- c("black", "red", "dodgerblue")
+plotDispEsts(dds, main = "Yayılım grafiği", legend = FALSE,
+             genecol = dispersion_colors[1], fitcol = dispersion_colors[2],
+             finalcol = dispersion_colors[3],
+             xlab = "Ortalama normalize sayım", ylab = "Yayılım")
+legend("bottomright", c("Gen bazında tahmin", "Uydurulan eğri", "Son tahmin"),
+       pch = 16, col = dispersion_colors, bg = "white")
 ```
 
-```{r Making a PCA}
-# Principle Component Analysis Plot (PCA)
-# Shows us the similarities between samples per gene relative to the two genes most responsible for the overall variation
-rld <- rlogTransformation(dds, blind = FALSE) # (Regularized log transformation) normalize the variances with this for better plots, ie it gives smaller distances thus better shows connections for the PCA algorithm
-hist(assay(rld)) # Histogram to check for successful normalization. Data visualization must be roughly normal
+### Temel bileşen analizi (PCA)
+
+```{r temel-bilesen-analizi}
+# Temel bileşen analizi örnekler arasındaki değişkenliği PC1 ve PC2 ile özetler.
+rld <- rlogTransformation(dds, blind = FALSE)
+hist(assay(rld), main = "rlog değerlerinin dağılımı",
+     xlab = "rlog değeri", ylab = "Frekans")
 PCA1 <- plotPCA(rld, intgroup = "dexamethasone")
-PCA1 + geom_text(aes(label = name), size = 2.5) + ggtitle("PCA Plot")
+PCA1 + geom_text(aes(label = name), size = 2.5) +
+  labs(title = "Temel bileşen analizi", colour = "Grup",
+       x = sub("variance", "varyans", PCA1$labels$x, fixed = TRUE),
+       y = sub("variance", "varyans", PCA1$labels$y, fixed = TRUE)) +
+  scale_colour_discrete(labels = c(treated = "Deksametazon", untreated = "Kontrol"))
 ```
 
-### Making a Volcano Plot
+PCA ve örnekler arası uzaklık ısı haritası, örneklerin benzerliğini incelemek
+için rlog dönüşümü uygulanmış değerleri kullanır. Gen düzeyindeki ısı
+haritalarında rlog değerleri veya normalize sayımların gen başına z skorları
+kullanılır. MA ve volkan grafikleri diferansiyel ifade sonuçlarını özetler.
 
-```{r Making a Volcano Plot}
-# Volcano Plot
-# Visualizes significance and log2FC on the same plot, allowing further selection of interesting genes
+### Volkan grafiği
+
+```{r volkan-grafigi}
+# Kat değişimini ve istatistiksel anlamlılığı birlikte gösterin.
+volcano_xlab <- "log2 kat değişimi"
+volcano_ylab <- expression(-log[10] * "(p değeri)")
+volcano_labels <- c("Eşik altı", "Kat değişimi", "p değeri", "Her iki eşik")
+
 EnhancedVolcano(res,
                 lab = rownames(res),
-                x = 'log2FoldChange',
-                y = 'pvalue')
-
-# Fancy more detailed Volcano Plot
-EnhancedVolcano(res,
-                lab = rownames(res),
-                x = 'log2FoldChange',
-                y = 'pvalue',
-                title = 'Dexamethasone Treatment vs. Control',
+                x = "log2FoldChange",
+                y = "pvalue",
+                xlab = volcano_xlab,
+                ylab = volcano_ylab,
+                legendLabels = volcano_labels,
+                title = "Volkan grafiği",
                 subtitle = NULL,
-                caption = paste0("total = ", nrow(res), " genes"),
+                caption = paste0("Toplam ", nrow(res), " gen"))
+
+# Deksametazon ve kontrol gruplarını seçilen eşiklerle karşılaştırın.
+EnhancedVolcano(res,
+                lab = rownames(res),
+                x = "log2FoldChange",
+                y = "pvalue",
+                xlab = volcano_xlab,
+                ylab = volcano_ylab,
+                legendLabels = volcano_labels,
+                title = "Deksametazon ve kontrol gruplarının karşılaştırılması",
+                subtitle = NULL,
+                caption = paste0("Toplam ", nrow(res), " gen"),
                 pCutoff = 10e-4,
                 FCcutoff = 0.5,
                 pointSize = 3.0,
                 labSize = 4.0)
 ```
 
-### Making Heatmaps
+### Isı haritaları
 
-```{r Makking Heatmaps}
-# Heat map
-# HEATMAP SUMMARY
-# STEP 1: Scale the Data(either per gene, per sample, or globally)(answers the question 'high  or low relative to what?')
-# STEP 2: Cluster the data(either by gene, or sample or both)
- 
-# Heat map type 1: Between sample distance clustering heat map
-# Here there is need to specially calculate distance between samples so we calculate distance manually then feed into the pheatmap() function.
-sampleDists <- dist(t(assay(rld))) # calculates the euclidean (by default but changeable) distances between samples
-# t() transposes the matrix from assay() so that the distances are calculated between columns not rows
-sampleDistMatrix <- as.matrix(sampleDists) # converts these results onto a matrix
+```{r isi-haritalari}
+# Örnekler arasındaki Öklid uzaklıklarını hesaplayın. t() çağrısı, uzaklığın
+# örnekler arasında hesaplanması için matrisin transpozunu alır.
+sampleDists <- dist(t(assay(rld)))
+sampleDistMatrix <- as.matrix(sampleDists)
 
-colors <- colorRampPalette( rev(brewer.pal(9, "Blues")) )(255) # generate a color palette
+colors <- colorRampPalette(rev(brewer.pal(9, "Blues")))(255)
 
+# Isı haritalarının açıklamaları için Türkçe etiketler oluşturun.
+sample_annotation <- data.frame(
+  "Hücre hattı" = colData$cellLine,
+  "Grup" = ifelse(colData$dexamethasone == "treated", "Deksametazon", "Kontrol"),
+  row.names = rownames(colData),
+  check.names = FALSE
+)
+
+# 1. Örnekler arası uzaklıkları her iki eksende de kümeleyin.
 pheatmap(sampleDistMatrix,
          clustering_distance_rows = sampleDists,
          clustering_distance_cols = sampleDists,
-         annotation = colData, 
+         annotation_col = sample_annotation,
          color = colors,
-         main = "Between Sample Distance Based Clustering Heatmap") # makes the axes the same to show sample-sample clustering
+         main = "Örnekler arası uzaklık ısı haritası")
 
-# Heat map type 2: Hierarchical Euclidean Distance clustering of the top 20 genes and their samples 
-top_genes <- res[order(res$padj),][1:20,] # order the res object by padj value and take the top 20 genes
+# 2. En küçük düzeltilmiş p değerine sahip 20 geni ve örnekleri kümeleyin.
+top_genes <- res[order(res$padj), ][1:20, ]
+top_genes <- rownames(top_genes)
 
-top_genes <- row.names(top_genes) #gets and stores the names of the 20 genes from the dataframe row names
+pheatmap(assay(rld)[top_genes, ], cluster_rows = TRUE, show_rownames = TRUE,
+         cluster_cols = TRUE, fontsize = 8, annotation_col = sample_annotation,
+         main = "İlk 20 gen ve örneklerin hiyerarşik kümelenmesi")
 
-pheatmap(assay(rld)[top_genes,], cluster_rows = TRUE, show_rownames = TRUE, cluster_cols = TRUE, fontsize = 8,
-         annotation = colData, main = "Gene And Sample H-Clustering Heatmap Of The Top 20 Counts")
-
-# Use the checked-in GEO gene annotation where IDs match, then use the
-# Bioconductor annotation database for the Ensembl IDs in the count matrix.
+# Ensembl kimliklerini Bioconductor üzerinden gen sembollerine eşleyin.
+# Sembolü bulunamayan genler için depodaki GEO anotasyon tablosunu kullanın.
 gene_annotation <- read.csv("data/gene-annotation.csv", check.names = FALSE)
 gene_symbols <- mapIds(org.Hs.eg.db, keys = rownames(rld),
                        keytype = "ENSEMBL", column = "SYMBOL",
@@ -334,34 +451,32 @@ gene_symbols[is.na(gene_symbols) | gene_symbols == ""] <-
   geo_symbols[is.na(gene_symbols) | gene_symbols == ""]
 names(gene_symbols) <- rownames(rld)
 
-# Keep only the selected genes with a mapped symbol and make symbols unique.
+# Sembolü bulunan genleri seçin ve tekrar eden sembolleri benzersizleştirin.
 top_symbols <- gene_symbols[top_genes]
 keep_symbols <- !is.na(top_symbols) & top_symbols != ""
 symbol_matrix <- assay(rld)[top_genes[keep_symbols], , drop = FALSE]
 rownames(symbol_matrix) <- make.unique(unname(top_symbols[keep_symbols]))
 
 pheatmap(symbol_matrix, cluster_rows = TRUE, show_rownames = TRUE,
-         cluster_cols = TRUE, fontsize = 8, annotation = colData,
-         main = "Gene And Sample H-Clustering Heatmap Of The Top 20 Genes")
+         cluster_cols = TRUE, fontsize = 8, annotation_col = sample_annotation,
+         main = "Gen sembolleriyle hiyerarşik kümelenme")
 
-# Heat map type 3: Hierarchical z score clustering of the top 20 genes and their samples 
-# z score scaling(normalization) of RNASeq read counts helps to tightly group the data, thus reducing the range of shades of color needed
-# to be used to tell gene expression apart. This makes them easier to see
-cal_z_score <- function(x){(x - mean(x))/sd(x)}
+# 3. İlk 20 geni, gen başına hesaplanan z skorlarıyla kümeleyin.
+# Her gen için normalize sayımlardan o genin ortalamasını çıkarıp standart sapmasına bölün.
+cal_z_score <- function(x) {
+  (x - mean(x)) / sd(x)
+}
 
 z_score_all <- t(apply(counts(dds, normalized = TRUE), 1, cal_z_score))
-
 z_score_subset <- z_score_all[top_genes, ]
 
-pheatmap(z_score_subset, cluster_rows = TRUE, show_rownames = TRUE, cluster_cols = TRUE, fontsize = 8,
-         annotation = colData, main = "Gene and Sample Z-score Clustering Of The Top 20 Counts")
+pheatmap(z_score_subset, cluster_rows = TRUE, show_rownames = TRUE,
+         cluster_cols = TRUE, fontsize = 8, annotation_col = sample_annotation,
+         main = "İlk 20 gen için z skoru ısı haritası")
 ```
 
+### Etkileşim terimlerinin eklenmesi
 
-### Addtion Interactions
-Interaction terms can be added to the design formula, in order to test, for example, if the log2 fold change attributable to a given condition is different based on another factor, for example if the condition effect differs across genotype.
-
-```{r}
-
-```
-
+Model formülüne etkileşim terimleri eklenebilir. Örneğin bir etkileşim
+terimiyle, bir koşulun yol açtığı log₂ kat değişiminin genotipe göre değişip
+değişmediği sınanabilir.
