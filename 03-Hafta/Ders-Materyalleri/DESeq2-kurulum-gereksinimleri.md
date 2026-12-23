@@ -28,7 +28,7 @@ BiocManager::install(c("DESeq2", "airway", "EnhancedVolcano",
 install.packages(c("tidyverse", "pheatmap", "RColorBrewer"),
                  repos = "https://cloud.r-project.org")
 
-install.packages(c("VennDiagram", "ggrepel"),
+install.packages(c("VennDiagram", "ggvenn", "ggrepel"),
                  repos = "https://cloud.r-project.org")
 
 install.packages(c("rmarkdown", "knitr"),
@@ -44,7 +44,7 @@ packages <- c("airway", "DESeq2", "tidyverse",
               "pheatmap", "EnhancedVolcano", "RColorBrewer",
               "AnnotationDbi", "org.Hs.eg.db", "GEOquery",
               "clusterProfiler", "enrichplot", "rmarkdown", "knitr",
-              "VennDiagram", "ggrepel")
+              "VennDiagram", "ggvenn", "ggrepel")
 
 missing <- packages[!vapply(packages, requireNamespace,
                             logical(1), quietly = TRUE)]
@@ -82,6 +82,7 @@ rmarkdown::render("DESeq2-ile-de-analizi.rmd",
 | `rmarkdown` | CRAN | Rendering the R Markdown document |
 | `knitr` | CRAN | Executing R Markdown code chunks |
 | `VennDiagram` | CRAN | Venn diagrams |
+| `ggvenn` | CRAN | `ggplot2`-uyumlu Venn diyagramları |
 | `ggrepel` | CRAN | Non-overlapping plot labels |
 | `tidyverse` | CRAN | Veri işleme ve `ggplot2` grafikleri |
 | `pheatmap` | CRAN | Isı haritaları |

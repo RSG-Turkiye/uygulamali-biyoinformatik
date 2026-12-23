@@ -1,5 +1,4 @@
-Ekiz Lab Stajı, 1. Hafta, 1. Ödev — DESeq2 Kılavuzuyla Diferansiyel Gen
-İfadesi Analizi
+DESeq2 ile Diferansiyel Gen İfadesi Analizi
 ================
 Kurayi Chawatama
 2026-12-23
@@ -24,7 +23,7 @@ rehberine](DESeq2-kurulum-gereksinimleri.md) bakın.
 
 ``` r
 cran_packages <- c("BiocManager", "knitr", "rmarkdown", "tidyverse",
-                   "pheatmap", "ggrepel")
+                   "pheatmap", "ggrepel", "ggvenn")
 bioc_packages <- c("DESeq2", "EnhancedVolcano", "AnnotationDbi", "org.Hs.eg.db",
                    "clusterProfiler", "enrichplot", "GEOquery")
 
@@ -74,12 +73,19 @@ Paketleri kurduktan sonra her yeni R oturumunda aşağıdaki bloğu
 ``` r
 library(DESeq2)
 library(tidyverse)
+```
+
+    ## Warning in system("timedatectl", intern = TRUE): running command 'timedatectl'
+    ## had status 1
+
+``` r
 library(pheatmap)
 library(EnhancedVolcano)
 library(AnnotationDbi)
 library(org.Hs.eg.db)
 library(clusterProfiler)
 library(enrichplot)
+library(ggvenn)
 ```
 
 Ders dosyaları, R Markdown dosyasının yanındaki `data` ve `assets`
@@ -662,6 +668,51 @@ plot_volcano(gene_labels, "Gen sembolleri")
 
 ![](assets/github/volkan-gen-sembolleri-1.png)<!-- -->
 
+### Anlamlı genlerin yönlerine göre Venn diyagramı
+
+Gen sembollerine çevrilmiş volkan grafiğinden sonra, anlamlı genleri
+yönlerine göre iki kümeye ayırabiliriz. Yukarı düzenlenen ve aşağı
+düzenlenen kümelerin çakışması, aynı genin iki zıt yönde sınıflandırılıp
+sınıflandırılmadığını gösterir. Bu veri setinde çakışmanın sıfır olması
+beklenir; Venn diyagramı burada gen listesinin büyüklüğünü ve yönlere
+göre dağılımını hızlıca özetler. Renkler ders boyunca kullanılan mavi
+(aşağı) ve kırmızı (yukarı) paletten seçilmiştir.
+
+``` r
+up_genes <- rownames(volcano)[volcano$padj < p_cutoff &
+                                volcano$log2FoldChange > fc_cutoff]
+down_genes <- rownames(volcano)[volcano$padj < p_cutoff &
+                                  volcano$log2FoldChange < -fc_cutoff]
+
+venn_sets <- list(
+  `Yukarı düzenlenen` = unname(gene_labels[up_genes]),
+  `Aşağı düzenlenen` = unname(gene_labels[down_genes])
+)
+
+ggvenn(
+  venn_sets,
+  fill_color = c("#B2182B", "#2166AC"),
+  stroke_color = c("#B2182B", "#2166AC"),
+  stroke_size = 1,
+  set_name_size = 4.5,
+  text_size = 5,
+  show_percentage = FALSE
+) +
+  labs(title = "Anlamlı gen kümelerinin yönlere göre dağılımı") +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+```
+
+<div class="figure" style="text-align: center">
+
+<img src="assets/github/anlamli-gen-venn-1.png" alt="Deksametazon ve kontrol karşılaştırmasında anlamlı yukarı ve aşağı düzenlenen gen kümeleri." width="95%" />
+<p class="caption">
+
+Deksametazon ve kontrol karşılaştırmasında anlamlı yukarı ve aşağı
+düzenlenen gen kümeleri.
+</p>
+
+</div>
+
 ### Düzeltilmiş p değerine göre ilk 20 genin ısı haritası
 
 Düzeltilmiş p değeri en küçük 20 geni gösterin. Önce normalize sayımlara
@@ -866,12 +917,10 @@ sessionInfo()
     ## LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1;  LAPACK version 3.12.0
     ## 
     ## locale:
-    ##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
-    ##  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
-    ##  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
-    ##  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
-    ##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-    ## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+    ##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+    ##  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+    ##  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+    ## [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
     ## 
     ## time zone: Europe/Istanbul
     ## tzcode source: system (glibc)
@@ -881,20 +930,21 @@ sessionInfo()
     ## [8] base     
     ## 
     ## other attached packages:
-    ##  [1] enrichplot_1.32.0           clusterProfiler_4.20.0     
-    ##  [3] org.Hs.eg.db_3.23.1         AnnotationDbi_1.74.0       
-    ##  [5] EnhancedVolcano_1.30.0      ggrepel_0.9.8              
-    ##  [7] pheatmap_1.0.13             lubridate_1.9.5            
-    ##  [9] forcats_1.0.1               stringr_1.6.0              
-    ## [11] dplyr_1.2.1                 purrr_1.2.2                
-    ## [13] readr_2.2.0                 tidyr_1.3.2                
-    ## [15] tibble_3.3.1                ggplot2_4.0.3              
-    ## [17] tidyverse_2.0.0             DESeq2_1.52.0              
-    ## [19] SummarizedExperiment_1.42.0 Biobase_2.72.0             
-    ## [21] MatrixGenerics_1.24.0       matrixStats_1.5.0          
-    ## [23] GenomicRanges_1.64.0        Seqinfo_1.2.0              
-    ## [25] IRanges_2.46.0              S4Vectors_0.50.1           
-    ## [27] BiocGenerics_0.58.1         generics_0.1.4             
+    ##  [1] ggvenn_0.1.19               enrichplot_1.32.0          
+    ##  [3] clusterProfiler_4.20.0      org.Hs.eg.db_3.23.1        
+    ##  [5] AnnotationDbi_1.74.0        EnhancedVolcano_1.30.0     
+    ##  [7] ggrepel_0.9.8               pheatmap_1.0.13            
+    ##  [9] lubridate_1.9.5             forcats_1.0.1              
+    ## [11] stringr_1.6.0               dplyr_1.2.1                
+    ## [13] purrr_1.2.2                 readr_2.2.0                
+    ## [15] tidyr_1.3.2                 tibble_3.3.1               
+    ## [17] ggplot2_4.0.3               tidyverse_2.0.0            
+    ## [19] DESeq2_1.52.0               SummarizedExperiment_1.42.0
+    ## [21] Biobase_2.72.0              MatrixGenerics_1.24.0      
+    ## [23] matrixStats_1.5.0           GenomicRanges_1.64.0       
+    ## [25] Seqinfo_1.2.0               IRanges_2.46.0             
+    ## [27] S4Vectors_0.50.1            BiocGenerics_0.58.1        
+    ## [29] generics_0.1.4             
     ## 
     ## loaded via a namespace (and not attached):
     ##   [1] RColorBrewer_1.1-3      jsonlite_2.0.0          tidydr_0.0.6           

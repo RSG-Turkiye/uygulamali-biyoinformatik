@@ -1,5 +1,5 @@
 ---
-title: "Ekiz Lab Stajı, 1. Hafta, 1. Ödev — DESeq2 Kılavuzuyla Diferansiyel Gen İfadesi Analizi"
+title: "DESeq2 ile Diferansiyel Gen İfadesi Analizi"
 author: "Kurayi Chawatama"
 date: "`r Sys.Date()`"
 lang: tr
@@ -38,7 +38,7 @@ rehberine](DESeq2-kurulum-gereksinimleri.md) bakın.
 
 ```{r paketleri-kur, eval=FALSE}
 cran_packages <- c("BiocManager", "knitr", "rmarkdown", "tidyverse",
-                   "pheatmap", "ggrepel")
+                   "pheatmap", "ggrepel", "ggvenn")
 bioc_packages <- c("DESeq2", "EnhancedVolcano", "AnnotationDbi", "org.Hs.eg.db",
                    "clusterProfiler", "enrichplot", "GEOquery")
 
@@ -94,6 +94,7 @@ library(AnnotationDbi)
 library(org.Hs.eg.db)
 library(clusterProfiler)
 library(enrichplot)
+library(ggvenn)
 ```
 
 ```{r setup, include=FALSE}
@@ -554,6 +555,40 @@ names(gene_labels) <- rownames(volcano)
 gene_labels[] <- make.unique(gene_labels)
 
 plot_volcano(gene_labels, "Gen sembolleri")
+```
+
+### Anlamlı genlerin yönlerine göre Venn diyagramı
+
+Gen sembollerine çevrilmiş volkan grafiğinden sonra, anlamlı genleri yönlerine
+göre iki kümeye ayırabiliriz. Yukarı düzenlenen ve aşağı düzenlenen kümelerin
+çakışması, aynı genin iki zıt yönde sınıflandırılıp sınıflandırılmadığını
+gösterir. Bu veri setinde çakışmanın sıfır olması beklenir; Venn diyagramı
+burada gen listesinin büyüklüğünü ve yönlere göre dağılımını hızlıca özetler.
+Renkler ders boyunca kullanılan mavi (aşağı) ve kırmızı (yukarı) paletten
+seçilmiştir.
+
+```{r anlamli-gen-venn, fig.width=10, fig.height=5, fig.align='center', out.width='95%', fig.cap="Deksametazon ve kontrol karşılaştırmasında anlamlı yukarı ve aşağı düzenlenen gen kümeleri."}
+up_genes <- rownames(volcano)[volcano$padj < p_cutoff &
+                                volcano$log2FoldChange > fc_cutoff]
+down_genes <- rownames(volcano)[volcano$padj < p_cutoff &
+                                  volcano$log2FoldChange < -fc_cutoff]
+
+venn_sets <- list(
+  `Yukarı düzenlenen` = unname(gene_labels[up_genes]),
+  `Aşağı düzenlenen` = unname(gene_labels[down_genes])
+)
+
+ggvenn(
+  venn_sets,
+  fill_color = c("#B2182B", "#2166AC"),
+  stroke_color = c("#B2182B", "#2166AC"),
+  stroke_size = 1,
+  set_name_size = 4.5,
+  text_size = 5,
+  show_percentage = FALSE
+) +
+  labs(title = "Anlamlı gen kümelerinin yönlere göre dağılımı") +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 ```
 
 ### Düzeltilmiş p değerine göre ilk 20 genin ısı haritası
