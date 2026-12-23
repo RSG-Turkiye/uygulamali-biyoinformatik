@@ -58,6 +58,15 @@ if (length(missing) == 0) {
 
 Kontrol başarılı olduktan sonra `DESeq2-ile-de-analizi.rmd` dosyasını açıp **Knit** düğmesine basın. Rmd dosyasının yanındaki `data` klasöründe `counts-data.csv`, `GSE52778-GEO-full-metadata.csv` ve `airway-sample-metadata.csv` dosyalarının bulunduğundan emin olun. Ders, bu dosyalardan örnek üst verisini R oturumunda hazırlar.
 
+GitHub'da bu klasörün altında görünen [ders sayfasını](README.md)
+güncellemek için `Ders-Materyalleri` klasöründe aşağıdaki komutu çalıştırın.
+
+```r
+rmarkdown::render("DESeq2-ile-de-analizi.rmd",
+                  output_format = "github_document",
+                  output_file = "README.md")
+```
+
 ## Paket listesi
 
 | Paket | Kaynak | Kullanım |

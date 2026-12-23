@@ -17,6 +17,11 @@ output:
     number_sections: false
     code_folding: show
     theme: cerulean
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+    hard_line_breaks: false
 editor_options:
   markdown:
     wrap: 72
@@ -94,6 +99,9 @@ library(enrichplot)
 ```{r setup, include=FALSE}
 # Bir kod bloğunda hata oluşursa belge oluşturmayı durdurun.
 knitr::opts_chunk$set(error = FALSE)
+if (knitr::pandoc_to("gfm")) {
+  knitr::opts_chunk$set(fig.path = "assets/github/")
+}
 ```
 
 Ders dosyaları, R Markdown dosyasının yanındaki `data` ve `assets`
@@ -150,7 +158,7 @@ histogram_breaks <- seq(-bin_width / 2,
                         by = bin_width)
 
 hist(log_counts, breaks = histogram_breaks,
-     col = c("#B2182B", rep("#  2166AC", length(histogram_breaks) - 2)),
+     col = c("#B2182B", rep("#2166AC", length(histogram_breaks) - 2)),
      border = "white", xlab = "log2(ham okuma sayımı + 1)", ylab = "Gen sayısı",
      main = paste(sample_id, "örneğinde ham sayımlar"))
 ```
