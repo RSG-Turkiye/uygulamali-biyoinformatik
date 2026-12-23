@@ -478,6 +478,51 @@ summary(res)
     ## [1] see 'cooksCutoff' argument of ?results
     ## [2] see 'independentFiltering' argument of ?results
 
+### DE sonuç tablosunu okuma
+
+Her gen için **p değeri**, gözlenen farkın gerçekte hiç fark yokken
+(*sıfır hipotezi*) ortaya çıkma olasılığına dair kanıttır. Binlerce gen
+aynı anda sınandığı için yalnızca ham p değerlerine bakmak çok sayıda
+yanlış pozitif üretebilir. **`padj`**, çoklu test (multiple-testing, MT)
+düzeltmesi uygulanmış p değeridir ve bu derste Benjamini–Hochberg (BH)
+yöntemiyle beklenen yanlış keşif oranını (FDR) kontrol eder.
+
+İki yaygın MT yaklaşımı şunlardır: **Bonferroni**, aile-wise hata
+oranını kontrol eder ve daha katıdır; **BH**, FDR’yi kontrol eder ve
+genom çapındaki keşif analizlerinde genellikle daha fazla güce sahiptir.
+DESeq2’nin `results()` çıktısındaki `padj` BH düzeltmesidir. Bu iki
+yöntemin hata oranı, güç ve yorumlanabilirlik bakımından
+karşılaştırmasını ev ödevi için arka plan okuması olarak inceleyin.
+
+``` r
+de_table <- as.data.frame(res) |>
+  tibble::rownames_to_column("Ensembl") |>
+  dplyr::select(Ensembl, baseMean, log2FoldChange, lfcSE, stat, pvalue, padj)
+
+knitr::kable(head(de_table, 10), digits = 4,
+             caption = "DESeq2 sonuçlarının ilk 10 satırı")
+```
+
+| Ensembl         |  baseMean | log2FoldChange |  lfcSE |    stat | pvalue |   padj |
+|:----------------|----------:|---------------:|-------:|--------:|-------:|-------:|
+| ENSG00000000003 |  607.8634 |        -0.3856 | 0.1342 | -2.8726 | 0.0041 | 0.0233 |
+| ENSG00000000419 |  475.4813 |         0.2105 | 0.1457 |  1.4443 | 0.1487 | 0.3710 |
+| ENSG00000000457 |  223.3300 |        -0.0135 | 0.1863 | -0.0724 | 0.9423 | 0.9817 |
+| ENSG00000000460 |   54.1417 |         0.0822 | 0.3568 |  0.2303 | 0.8178 | 0.9278 |
+| ENSG00000000971 | 5064.8002 |         0.4131 | 0.1037 |  3.9841 | 0.0001 | 0.0007 |
+| ENSG00000001036 | 1232.8335 |        -0.2436 | 0.1140 | -2.1362 | 0.0327 | 0.1264 |
+| ENSG00000001084 |  564.5504 |         0.0899 | 0.1648 |  0.5456 | 0.5854 | 0.8086 |
+| ENSG00000001167 |  304.1745 |        -0.5311 | 0.1657 | -3.2054 | 0.0013 | 0.0092 |
+| ENSG00000001460 |  170.8218 |        -0.0105 | 0.2146 | -0.0487 | 0.9611 | 0.9870 |
+| ENSG00000001461 | 2801.3112 |         0.0254 | 0.1086 |  0.2343 | 0.8148 | 0.9269 |
+
+DESeq2 sonuçlarının ilk 10 satırı
+
+`baseMean` normalize edilmiş ortalama sayımı, `log2FoldChange` iki koşul
+arasındaki log₂ kat değişimini, `lfcSE` bunun standart hatasını ve
+`stat` Wald istatistiğini gösterir. `pvalue` ham, `padj` ise BH ile
+düzeltilmiş değerdir.
+
 ### Ham ve normalize sayımların karşılaştırılması
 
 İki panelde aynı genler, örnek sırası, dönüşüm ve y ekseni kullanılır.
@@ -671,8 +716,8 @@ plot_volcano(gene_labels, "Gen sembolleri")
 ### Anlamlı genlerin yönlerine göre Venn diyagramı
 
 Gen sembollerine çevrilmiş volkan grafiğinden sonra, anlamlı genleri
-yönlerine göre iki kümeye ayırabiliriz. Yukarı düzenlenen ve aşağı
-düzenlenen kümelerin çakışması, aynı genin iki zıt yönde sınıflandırılıp
+yönlerine göre iki kümeye ayırabiliriz. Up regüle ve down regüle
+kümelerin çakışması, aynı genin iki zıt yönde sınıflandırılıp
 sınıflandırılmadığını gösterir. Bu veri setinde çakışmanın sıfır olması
 beklenir; Venn diyagramı burada gen listesinin büyüklüğünü ve yönlere
 göre dağılımını hızlıca özetler. Renkler ders boyunca kullanılan mavi
@@ -685,8 +730,8 @@ down_genes <- rownames(volcano)[volcano$padj < p_cutoff &
                                   volcano$log2FoldChange < -fc_cutoff]
 
 venn_sets <- list(
-  `Yukarı düzenlenen` = unname(gene_labels[up_genes]),
-  `Aşağı düzenlenen` = unname(gene_labels[down_genes])
+  `Up regüle` = unname(gene_labels[up_genes]),
+  `Down regüle` = unname(gene_labels[down_genes])
 )
 
 ggvenn(
@@ -704,11 +749,11 @@ ggvenn(
 
 <div class="figure" style="text-align: center">
 
-<img src="assets/github/anlamli-gen-venn-1.png" alt="Deksametazon ve kontrol karşılaştırmasında anlamlı yukarı ve aşağı düzenlenen gen kümeleri." width="95%" />
+<img src="assets/github/anlamli-gen-venn-1.png" alt="Deksametazon ve kontrol karşılaştırmasında anlamlı up regüle ve down regüle gen kümeleri." width="95%" />
 <p class="caption">
 
-Deksametazon ve kontrol karşılaştırmasında anlamlı yukarı ve aşağı
-düzenlenen gen kümeleri.
+Deksametazon ve kontrol karşılaştırmasında anlamlı up regüle ve down
+regüle gen kümeleri.
 </p>
 
 </div>
@@ -847,6 +892,44 @@ if (nrow(gsea_terms) == 0L) {
   message("GSEA eşiğini geçen Gen Ontolojisi terimi bulunamadı.")
 }
 ```
+
+### GSEA sonuç tablosunu okuma
+
+GSEA tablosunda `Description` gen kümesinin adını, `setSize` kümedeki
+gen sayısını ve `enrichmentScore` (ES) sıralanmış listenin en büyük
+kümülatif sapmasını gösterir. `NES`, gen kümesi büyüklüğünü hesaba katan
+normalize ES; `pvalue` ham zenginleşme p değeri; `p.adjust` ise BH ile
+düzeltilmiş p değeridir. `qvalue` FDR’nin alternatif bir özetidir.
+`leading_edge`, ES’ye en çok katkı veren genlerin konum ve kimlik
+özetini taşır. Aşağıdaki tablo, grafiklerde gösterilen ilk terimlerin
+ham alanlarını görmeyi sağlar. Bu alanların permütasyon, FDR ve gen
+kümesi büyüklüğüyle ilişkisini ev ödevi arka plan okumasında inceleyin.
+
+``` r
+gsea_table <- gsea_results |>
+  dplyr::select(dplyr::any_of(c(
+    "ID", "Description", "setSize", "enrichmentScore", "NES",
+    "pvalue", "p.adjust", "qvalue", "leading_edge"
+  )))
+
+knitr::kable(head(gsea_table, 10), digits = 4,
+             caption = "GSEA sonuçlarının ilk 10 satırı")
+```
+
+|  | ID | Description | setSize | enrichmentScore | NES | pvalue | p.adjust | qvalue | leading_edge |
+|:---|:---|:---|---:|---:|---:|---:|---:|---:|:---|
+| <GO:0003283> | <GO:0003283> | atrial septum development | 11 | -0.8879 | -2.1238 | 0.0000 | 0.0078 | 0.0034 | tags=36%, list=2%, signal=36% |
+| <GO:0006418> | <GO:0006418> | tRNA aminoacylation for protein translation | 44 | -0.6451 | -2.1210 | 0.0000 | 0.0078 | 0.0034 | tags=25%, list=8%, signal=23% |
+| <GO:0003230> | <GO:0003230> | cardiac atrium development | 19 | -0.7979 | -2.1203 | 0.0000 | 0.0078 | 0.0034 | tags=32%, list=3%, signal=31% |
+| <GO:0046324> | <GO:0046324> | regulation of D-glucose import across plasma membrane | 37 | 0.7228 | 2.0381 | 0.0000 | 0.0094 | 0.0041 | tags=57%, list=14%, signal=49% |
+| <GO:0003228> | <GO:0003228> | atrial cardiac muscle tissue development | 12 | -0.8399 | -2.0260 | 0.0001 | 0.0210 | 0.0092 | tags=58%, list=8%, signal=54% |
+| <GO:0043038> | <GO:0043038> | amino acid activation | 47 | -0.6180 | -2.0229 | 0.0001 | 0.0133 | 0.0058 | tags=23%, list=8%, signal=22% |
+| <GO:0043039> | <GO:0043039> | tRNA aminoacylation | 47 | -0.6180 | -2.0229 | 0.0001 | 0.0133 | 0.0058 | tags=23%, list=8%, signal=22% |
+| <GO:0098704> | <GO:0098704> | carbohydrate import across plasma membrane | 51 | 0.6743 | 2.0192 | 0.0000 | 0.0078 | 0.0034 | tags=47%, list=14%, signal=40% |
+| <GO:0098708> | <GO:0098708> | D-glucose import across plasma membrane | 51 | 0.6743 | 2.0192 | 0.0000 | 0.0078 | 0.0034 | tags=47%, list=14%, signal=40% |
+| <GO:0140271> | <GO:0140271> | hexose import across plasma membrane | 51 | 0.6743 | 2.0192 | 0.0000 | 0.0078 | 0.0034 | tags=47%, list=14%, signal=40% |
+
+GSEA sonuçlarının ilk 10 satırı
 
 #### Wald istatistiklerinin yoğunluk grafiği
 

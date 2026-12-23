@@ -422,6 +422,36 @@ res <- results(dds, contrast = c("dexamethasone", "treated", "untreated"),
 summary(res)
 ```
 
+### DE sonuç tablosunu okuma
+
+Her gen için **p değeri**, gözlenen farkın gerçekte hiç fark yokken
+(*sıfır hipotezi*) ortaya çıkma olasılığına dair kanıttır. Binlerce gen aynı
+anda sınandığı için yalnızca ham p değerlerine bakmak çok sayıda yanlış
+pozitif üretebilir. **`padj`**, çoklu test (multiple-testing, MT) düzeltmesi
+uygulanmış p değeridir ve bu derste Benjamini–Hochberg (BH) yöntemiyle
+beklenen yanlış keşif oranını (FDR) kontrol eder.
+
+İki yaygın MT yaklaşımı şunlardır: **Bonferroni**, aile-wise hata oranını
+kontrol eder ve daha katıdır; **BH**, FDR'yi kontrol eder ve genom çapındaki
+keşif analizlerinde genellikle daha fazla güce sahiptir. DESeq2'nin
+`results()` çıktısındaki `padj` BH düzeltmesidir. Bu iki yöntemin hata
+oranı, güç ve yorumlanabilirlik bakımından karşılaştırmasını ev ödevi için
+arka plan okuması olarak inceleyin.
+
+```{r de-sonuclari-ilk-satirlar}
+de_table <- as.data.frame(res) |>
+  tibble::rownames_to_column("Ensembl") |>
+  dplyr::select(Ensembl, baseMean, log2FoldChange, lfcSE, stat, pvalue, padj)
+
+knitr::kable(head(de_table, 10), digits = 4,
+             caption = "DESeq2 sonuçlarının ilk 10 satırı")
+```
+
+`baseMean` normalize edilmiş ortalama sayımı, `log2FoldChange` iki koşul
+arasındaki log₂ kat değişimini, `lfcSE` bunun standart hatasını ve `stat`
+Wald istatistiğini gösterir. `pvalue` ham, `padj` ise BH ile düzeltilmiş
+değerdir.
+
 ### Ham ve normalize sayımların karşılaştırılması
 
 İki panelde aynı genler, örnek sırası, dönüşüm ve y ekseni kullanılır.
@@ -560,22 +590,22 @@ plot_volcano(gene_labels, "Gen sembolleri")
 ### Anlamlı genlerin yönlerine göre Venn diyagramı
 
 Gen sembollerine çevrilmiş volkan grafiğinden sonra, anlamlı genleri yönlerine
-göre iki kümeye ayırabiliriz. Yukarı düzenlenen ve aşağı düzenlenen kümelerin
+göre iki kümeye ayırabiliriz. Up regüle ve down regüle kümelerin
 çakışması, aynı genin iki zıt yönde sınıflandırılıp sınıflandırılmadığını
 gösterir. Bu veri setinde çakışmanın sıfır olması beklenir; Venn diyagramı
 burada gen listesinin büyüklüğünü ve yönlere göre dağılımını hızlıca özetler.
 Renkler ders boyunca kullanılan mavi (aşağı) ve kırmızı (yukarı) paletten
 seçilmiştir.
 
-```{r anlamli-gen-venn, fig.width=10, fig.height=5, fig.align='center', out.width='95%', fig.cap="Deksametazon ve kontrol karşılaştırmasında anlamlı yukarı ve aşağı düzenlenen gen kümeleri."}
+```{r anlamli-gen-venn, fig.width=10, fig.height=5, fig.align='center', out.width='95%', fig.cap="Deksametazon ve kontrol karşılaştırmasında anlamlı up regüle ve down regüle gen kümeleri."}
 up_genes <- rownames(volcano)[volcano$padj < p_cutoff &
                                 volcano$log2FoldChange > fc_cutoff]
 down_genes <- rownames(volcano)[volcano$padj < p_cutoff &
                                   volcano$log2FoldChange < -fc_cutoff]
 
 venn_sets <- list(
-  `Yukarı düzenlenen` = unname(gene_labels[up_genes]),
-  `Aşağı düzenlenen` = unname(gene_labels[down_genes])
+  `Up regüle` = unname(gene_labels[up_genes]),
+  `Down regüle` = unname(gene_labels[down_genes])
 )
 
 ggvenn(
@@ -685,6 +715,29 @@ gsea_terms <- head(gsea_results[plottable, ], 15)
 if (nrow(gsea_terms) == 0L) {
   message("GSEA eşiğini geçen Gen Ontolojisi terimi bulunamadı.")
 }
+```
+
+### GSEA sonuç tablosunu okuma
+
+GSEA tablosunda `Description` gen kümesinin adını, `setSize` kümedeki gen
+sayısını ve `enrichmentScore` (ES) sıralanmış listenin en büyük kümülatif
+sapmasını gösterir. `NES`, gen kümesi büyüklüğünü hesaba katan normalize ES;
+`pvalue` ham zenginleşme p değeri; `p.adjust` ise BH ile düzeltilmiş p
+değeridir. `qvalue` FDR'nin alternatif bir özetidir. `leading_edge`, ES'ye
+en çok katkı veren genlerin konum ve kimlik özetini taşır. Aşağıdaki tablo,
+grafiklerde gösterilen ilk terimlerin ham alanlarını görmeyi sağlar. Bu
+alanların permütasyon, FDR ve gen kümesi büyüklüğüyle ilişkisini ev ödevi
+arka plan okumasında inceleyin.
+
+```{r gsea-sonuclari-ilk-satirlar}
+gsea_table <- gsea_results |>
+  dplyr::select(dplyr::any_of(c(
+    "ID", "Description", "setSize", "enrichmentScore", "NES",
+    "pvalue", "p.adjust", "qvalue", "leading_edge"
+  )))
+
+knitr::kable(head(gsea_table, 10), digits = 4,
+             caption = "GSEA sonuçlarının ilk 10 satırı")
 ```
 
 #### Wald istatistiklerinin yoğunluk grafiği
