@@ -56,7 +56,7 @@ if (length(missing) == 0) {
 }
 ```
 
-Kontrol başarılı olduktan sonra `DESeq2-ile-de-analizi.rmd` dosyasını açıp **Knit** düğmesine basın. Rmd dosyasının yanındaki `data` klasöründe `counts-data.csv`, `GSE52778-GEO-full-metadata.csv`, `airway-sample-metadata.csv`, `gene-annotation.csv` ve `sample-info.csv` dosyalarının bulunduğundan emin olun. Rmd dosyasının ilk veri bölümünde tam GEO metadata tablosu okunur, albuterol örnekleri elenir ve `sample-info.csv` yeniden üretilir.
+Kontrol başarılı olduktan sonra `DESeq2-ile-de-analizi.rmd` dosyasını açıp **Knit** düğmesine basın. Rmd dosyasının yanındaki `data` klasöründe `counts-data.csv`, `GSE52778-GEO-full-metadata.csv` ve `airway-sample-metadata.csv` dosyalarının bulunduğundan emin olun. Ders, bu dosyalardan örnek üst verisini R oturumunda hazırlar.
 
 ## Paket listesi
 
@@ -87,3 +87,5 @@ Kontrol başarılı olduktan sonra `DESeq2-ile-de-analizi.rmd` dosyasını açı
 - Windows'ta paket kurulumu sırasında kaynak kodu derleme isteyen bir hata görülürse önce R'yi güncelleyin. Gerekirse CRAN'ın önerdiği Rtools sürümünü kurun: <https://cran.r-project.org/bin/windows/Rtools/>
 - macOS'ta Apple Silicon (M1/M2/M3/M4) kullananlar Apple Silicon için R yükleyicisini seçmelidir. Intel Mac kullananlar Intel/x86_64 yükleyicisini seçmelidir.
 - `there is no package called ...` hatası, ilgili kurulum komutunun tamamlanmadığını gösterir. Kurulum kodunu yeniden çalıştırın.
+- `library(clusterProfiler)` çalışırken `aisdk` gibi başka bir paketin eksik olduğu bildirilirse ders dosyasındaki **Paketlerin kurulması** bloğunu yeniden çalıştırın. Bu blok, kurulu görünen paketlerin eksik zorunlu bağımlılıklarını da kurar.
+- Paket kurulumunu ve analizi aynı R sürümü ve kütüphane dizinleriyle çalıştırdığınızı kontrol etmek için `R.version.string` ve `.libPaths()` çıktılarına bakın. `R.home()` yalnızca R kurulumunun yerini gösterir.
