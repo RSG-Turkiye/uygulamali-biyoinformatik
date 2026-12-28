@@ -1,0 +1,7 @@
+run_accession	experiment_accession	sample_id	condition	biological_replicate	GEO_sample
+SRR7544606	SRX4410910	siSCR_rep1	control	1	GSM3294416
+SRR7544607	SRX4410911	siSCR_rep2	control	2	GSM3294417
+SRR7544608	SRX4410912	siSCR_rep3	control	3	GSM3294418
+SRR7544609	SRX4410913	siDANCR_rep1	knockdown	1	GSM3294419
+SRR7544610	SRX4410914	siDANCR_rep2	knockdown	2	GSM3294420
+SRR7544611	SRX4410915	siDANCR_rep3	knockdown	3	GSM3294421

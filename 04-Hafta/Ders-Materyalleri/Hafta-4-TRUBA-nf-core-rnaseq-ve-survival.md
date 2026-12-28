@@ -111,20 +111,39 @@ exit
 
 ### 3. Girdi dosyasını hazırlayın
 
-`nf-core/fetchngs` için tek sütunlu bir CSV oluşturun. Her satır bir GEO, SRA
-veya SRR erişim kodu olabilir. Bu derste çalışma erişiminden başlamak yerine
-oluşan metadata'yı kontrol etmek önemlidir; gerektiğinde yalnızca üç kontrol ve
-üç knockdown örneğini seçin.
+`nf-core/fetchngs` için tek sütunlu bir CSV oluşturun. Bu derste GEO kaydının
+tamamını vermek yerine GEO metadatasından seçtiğiniz altı **SRA erişim kodunu**
+verin: üç kontrol ve üç knockdown örneği. Böylece hem deney tasarımı açık olur
+hem de debug düğümünde gereksiz örnekler indirilmez.
+
+Bu derste kullanılacak başlangıç dosyaları [`truba/input/sample_sra.csv`](truba/input/sample_sra.csv)
+ve [`truba/input/sample_metadata.tsv`](truba/input/sample_metadata.tsv) olarak
+verilmiştir. İlk dosya altı SRA run accession'ını, ikinci dosya ise
+örneklerin deney gruplarını içerir.
+
+Önce GEO kaydının `SRA Run Selector`/metadatasından örnek başlıklarını ve
+gerekiyorsa SRX kayıtlarına bağlı SRR kodlarını doğrulayın. Kontrol ve knockdown
+örneklerini eşleştirdikten sonra seçtiğiniz altı accession'ı `sample_sra.csv`
+içinde kullanın:
 
 ```bash
-cat > /arf/home/$USER/isim_soyisim/gen_hizalama/input/GSE117415.csv <<'EOF'
-GSE117415
-EOF
+cp truba/input/sample_sra.csv \
+  /arf/home/$USER/isim_soyisim/gen_hizalama/input/sample_sra.csv
+cp truba/input/sample_metadata.tsv \
+  /arf/home/$USER/isim_soyisim/gen_hizalama/input/sample_metadata.tsv
 ```
 
-> `GSE117415` beklenenden fazla örnek döndürürse pipeline çıktısındaki
-> `samplesheet.csv` dosyasını inceleyin. Deney tasarımına uymayan örnekleri
-> otomatik olarak gruba dahil etmeyin.
+Dosyadaki SRR accession'ları SRA Run Selector'dan alınmıştır. İkinci dosyada
+aynı örneklerin SRX experiment accession'ları da referans olarak saklanır.
+Seçim tablosu şöyledir:
+
+| SRR kodu | Grup | GEO örnek adı | Dahil edilme gerekçesi |
+|---|---|---|---|
+| SRR7544606–SRR7544608 | control | GSM3294416–GSM3294418 | biyolojik tekrar |
+| SRR7544609–SRR7544611 | knockdown | GSM3294419–GSM3294421 | biyolojik tekrar |
+
+Bu dosya yalnızca erişim kodlarını içerir; grup bilgisi daha sonra
+`samplesheet.csv` ve öğrencinin ayrı metadata tablosundan doğrulanmalıdır.
 
 ### 4. Pipeline'ları sırayla gönderin
 
@@ -210,9 +229,10 @@ Bu çalışma, depoda bulunan şu takip materyalleriyle uyumludur:
 - `~/RProjects/HPC-Tutorials/Truba/nf_rnaseq/1_nf_fetch.slurm`
 - `~/RProjects/HPC-Tutorials/Truba/nf_rnaseq/2_nf_rnaseq.slurm`
 
-Öğrenciler doğrudan ezberlenmiş SRR listesi kullanmamalıdır. Önce GEO/SRA
-metadatasını `nf-core/fetchngs` ile almalı, üretilen `samplesheet.csv` dosyasını
-incelemeli ve yalnızca deney tasarımına uyan altı örneği seçmelidir. Örnek
+Öğrenciler doğrudan ezberlenmiş veya kaynağı belirsiz SRR listesi kullanmamalıdır.
+Önce GEO/SRA metadatasını incelemeli, deney tasarımına uyan üç kontrol ve üç
+knockdown SRR kodunu seçmeli, ardından `nf-core/fetchngs` ile bu altı örneği
+indirmelidir. Üretilen `samplesheet.csv` dosyası son kez kontrol edilmelidir. Örnek
 isimleri, grup etiketleri ve eşleşmeler ders günü yeniden doğrulanmalıdır.
 
 ## Öğrenme çıktıları
