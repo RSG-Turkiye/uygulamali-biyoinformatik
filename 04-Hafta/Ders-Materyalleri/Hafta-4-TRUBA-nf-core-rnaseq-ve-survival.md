@@ -21,6 +21,179 @@ Bu soru iki farklı kanıt türünü bir araya getirir:
 > ilişkiyi aynı şey olarak yorumlamaz. Sonuçlar hipotez üretir; klinik nedensellik
 > göstermez.
 
+## TRUBA kurulum ve çalıştırma sırası
+
+Bu bölüm, analizde kullanılacak yazılımları kurar ve iki pipeline'ın hangi sırayla
+çalıştırılacağını gösterir. Aşağıdaki komutlar login düğümünde kısa kurulum ve
+kontrol için kullanılabilir; indirme, FASTQ dönüştürme ve hizalama işleri Slurm
+üzerinden gönderilmelidir.
+
+### 1. Kalıcı ve geçici klasörleri ayırın
+
+`/arf/home` sonuçları ve betikleri saklamak için, `/arf/scratch` ise geçici
+dosyalar, Nextflow work directory ve container cache için kullanılır.
+
+```bash
+mkdir -p /arf/home/$USER/isim_soyisim/gen_hizalama/{input,logs}
+mkdir -p /arf/scratch/$USER/{nf_work_fetcher,nf_work_rnaseq,apptainer_cache}
+
+cd /arf/home/$USER/isim_soyisim/gen_hizalama
+pwd
+```
+
+Bu README ile birlikte verilen dört dosyayı aynı proje klasörüne kopyalayın:
+
+```bash
+cp 1_nf_fetch.slurm 2_nf_rnaseq.slurm run_fetch.config run_rnaseq.config \
+  /arf/home/$USER/isim_soyisim/gen_hizalama/
+chmod u+x /arf/home/$USER/isim_soyisim/gen_hizalama/*.slurm
+```
+
+`EGITIM_HESABI`, `isim_soyisim` ve e-posta yer tutucularını kendi bilgilerinizle
+değiştirin. Önce dosyaların yollarını kontrol edin:
+
+```bash
+ls -l /arf/home/$USER/isim_soyisim/gen_hizalama
+```
+
+### 2. Java, Nextflow, nf-core ve Apptainer kontrolü
+
+Nextflow Java gerektirir. TRUBA'da modül adını önce arayın, sonra Java 17'yi
+yükleyin:
+
+```bash
+avci java
+module load lib/java/jdk-17
+java -version
+```
+
+Nextflow kurulu değilse kullanıcı alanına kurun:
+
+```bash
+mkdir -p "$HOME/bin"
+curl -s https://get.nextflow.io | bash
+chmod +x nextflow
+mv nextflow "$HOME/bin/nextflow"
+export PATH="$HOME/bin:$PATH"
+nextflow info
+```
+
+`nf-core` komut satırı aracını kullanıcı alanına kurun. Kurulum daha önce
+yapıldıysa yalnızca sürümü kontrol edin:
+
+```bash
+python3 -m pip install --user pipx
+python3 -m pipx ensurepath
+export PATH="$HOME/.local/bin:$PATH"
+pipx install nf-core
+nf-core --version
+```
+
+Container motorunu kontrol edin:
+
+```bash
+apptainer --version
+```
+
+Kurulumları compute node üzerinde de doğrulamak için kısa bir etkileşimli debug
+oturumu açabilirsiniz:
+
+```bash
+srun -p debug -N 1 -n 1 -c 1 -A EGITIM_HESABI \
+  --time=00:15:00 --pty /usr/bin/bash -i
+
+module load lib/java/jdk-17
+export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
+nextflow info
+apptainer --version
+exit
+```
+
+### 3. Girdi dosyasını hazırlayın
+
+`nf-core/fetchngs` için tek sütunlu bir CSV oluşturun. Her satır bir GEO, SRA
+veya SRR erişim kodu olabilir. Bu derste çalışma erişiminden başlamak yerine
+oluşan metadata'yı kontrol etmek önemlidir; gerektiğinde yalnızca üç kontrol ve
+üç knockdown örneğini seçin.
+
+```bash
+cat > /arf/home/$USER/isim_soyisim/gen_hizalama/input/GSE117415.csv <<'EOF'
+GSE117415
+EOF
+```
+
+> `GSE117415` beklenenden fazla örnek döndürürse pipeline çıktısındaki
+> `samplesheet.csv` dosyasını inceleyin. Deney tasarımına uymayan örnekleri
+> otomatik olarak gruba dahil etmeyin.
+
+### 4. Pipeline'ları sırayla gönderin
+
+Bu iki işlem bağımsız değildir. `rnaseq`, `fetchngs` tarafından üretilen
+`samplesheet.csv` dosyasını kullanır. Bu nedenle ilk iş tamamlanmadan ikinci işi
+başlatmayın.
+
+#### 4a. SRA/GEO indirme: `nf-core/fetchngs`
+
+```bash
+cd /arf/home/$USER/isim_soyisim/gen_hizalama
+sbatch 1_nf_fetch.slurm
+squeue -u "$USER"
+```
+
+İş numarasını not edin. İş bittikten sonra başarılı olduğunu ve samplesheet'in
+oluştuğunu kontrol edin:
+
+```bash
+ls -lh fetchngs_GSE117415/samplesheet/samplesheet.csv
+head -n 5 fetchngs_GSE117415/samplesheet/samplesheet.csv
+```
+
+İş başarısız olursa log dosyasını bulun ve aynı Nextflow work directory ile
+`-resume` kullanın. İşi teşhis etmeden yeni bir çıktı klasörü oluşturmayın.
+
+#### 4b. Hizalama ve sayım: `nf-core/rnaseq`
+
+`fetchngs` başarılı olduktan sonra:
+
+```bash
+cd /arf/home/$USER/isim_soyisim/gen_hizalama
+sbatch 2_nf_rnaseq.slurm
+squeue -u "$USER"
+```
+
+Bu script `hg38`, HISAT2 ve gene-level featureCounts kullanır. Çıktılar
+`rnaseq_GSE117415/` altında, geçici process dosyaları ise
+`/arf/scratch/$USER/nf_work_rnaseq_GSE117415` altında tutulur.
+
+### 5. Alternatif: bağımlı Slurm gönderimi
+
+Dosya yolları ve örnek tablosu önceden doğrulanmışsa ikinci işi Slurm bağımlılığı
+ile otomatik olarak kuyruğa koyabilirsiniz:
+
+```bash
+FETCH_ID=$(sbatch --parsable 1_nf_fetch.slurm)
+echo "fetchngs job: $FETCH_ID"
+sbatch --dependency=afterok:"$FETCH_ID" 2_nf_rnaseq.slurm
+```
+
+Bu komut `rnaseq` işini yalnızca `fetchngs` başarıyla biterse başlatır. Ancak
+öğretim sırasında ilk çalıştırmada işleri ayrı ayrı göndermek ve samplesheet'i
+elle incelemek daha güvenlidir.
+
+### 6. Dört saatlik debug sınırı ve `-resume`
+
+Slurm header'ındaki `-t 04:00:00` debug düğümünün zaman sınırıdır. Pipeline bu
+süre içinde bitmezse iş durabilir; bu durumda:
+
+1. log dosyasında son tamamlanan process'i belirleyin;
+2. aynı `workDir` ve aynı config dosyasını koruyun;
+3. script'i yeniden gönderin; Nextflow `-resume` ile tamamlanan process'leri
+   tekrar çalıştırmaz;
+4. çıktı klasörünü değiştirmeyin.
+
+`fetchngs` ve `rnaseq` için kullanılan work directory'leri temizlemeyin; bunlar
+yeniden başlatma bilgisini taşır.
+
 ## Önerilen uygulama verisi
 
 ### GSE117415 — SUNE-1 nazofarenks karsinomu hücre hattı
@@ -200,6 +373,42 @@ yolunu değiştirmeyin. Aşağıdaki dosyaları teslim öncesi kontrol edin:
 - featureCounts veya `ReadsPerGene.out.tab` dosyaları
 - nf-core pipeline raporu ve log dosyası
 - kullanılan config, Slurm betiği ve komut geçmişi
+
+### Count dosyalarını nerede bulacağız?
+
+RNA-seq işi tamamlandıktan sonra sonuç klasörüne gidin ve count dosyalarını
+arama komutuyla bulun:
+
+```bash
+cd /arf/home/$USER/isim_soyisim/gen_hizalama/rnaseq_GSE117415
+
+find . -type f \( \
+  -iname "*featureCounts*" -o \
+  -iname "*counts*" -o \
+  -iname "*ReadsPerGene*" \
+\) | sort
+```
+
+Gene-level featureCounts çıktıları çoğunlukla şu klasör altında bulunur:
+
+```text
+rnaseq_GSE117415/featurecounts/
+```
+
+Pipeline sürümüne ve seçilen hizalayıcıya göre dosya adları değişebilir. Bu
+nedenle klasör adını varsaymak yerine yukarıdaki `find` komutuyla gerçek
+çıktıları kontrol edin. nf-core/rnaseq genellikle her örnek için ayrı bir count
+dosyası üretir; DESeq2'ye doğrudan verilecek tek bir nihai matris her zaman hazır
+bulunmaz.
+
+DESeq2'ye aktarmadan önce:
+
+1. Her örneğin count sütununu tek bir matriste birleştirin.
+2. `N_unmapped`, `N_multimapping`, `N_noFeature` ve `N_ambiguous` gibi özet
+   satırlarını çıkarın.
+3. Satırları gen kimlikleri, sütunları örnekler olacak şekilde düzenleyin.
+4. Matris sütun adlarını `samplesheet.csv` içindeki örneklerle eşleştirin.
+5. DESeq2'ye normalize edilmiş değerler değil, ham integer sayımlar verin.
 
 ### 5. RStudio ve DESeq2
 
