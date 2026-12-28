@@ -36,6 +36,45 @@ beklenir:
 
 ![Hafta 3 ödev klasörünün beklenen yapısı](images/hafta-3-odev-klasor-yapisi.png)
 
+### GitHub'dan dosyaları indirme
+
+GitHub'da `03-Hafta/Ders-Materyalleri/` klasörünü açın. R Markdown dosyasını
+seçtiğinizde dosya sayfasındaki **Raw** düğmesine veya indirme simgesine
+tıklayarak dosyayı bilgisayarınıza kaydedebilirsiniz. Aynı işlemi veri CSV'si
+ve kurulum rehberi için tekrarlayın. Klasör görünümü ve ham dosya indirme
+düğmesi aşağıdaki görsellerde gösterilmiştir.
+
+![GitHub'da Ders Materyalleri klasörü](images/github-ders-materyalleri-klasoru.png)
+
+![GitHub'da ham dosya indirme düğmesi](images/github-raw-dosya-indirme.png)
+
+### Windows + WSL ile dosyalara ulaşma
+
+Windows kullanıyorsanız önce PowerShell'de `wsl` komutuyla Ubuntu'yu başlatın.
+VS Code'da `Ctrl + Shift + P` → **WSL: Connect to WSL** seçeneğini açın ve
+WSL terminalinde çalıştığınızı doğrulayın. Depoyu daha önce klonladıysanız
+ödev klasörüne şu şekilde gidin:
+
+```bash
+cd ~/uygulamali-biyoinformatik-odevleri/03-Hafta/Odevler
+pwd
+ls
+```
+
+VS Code'u bu klasörde açmak için `code .` komutunu kullanabilirsiniz. Windows
+Dosya Gezgini'nden aynı WSL dosyalarına ulaşmak için adres çubuğuna aşağıdaki
+yolu yazın ve `<kullanici-adiniz>` ile dağıtım adını kendi bilgisayarınıza göre
+değiştirin:
+
+```text
+\\wsl$\Ubuntu\home\<kullanici-adiniz>\uygulamali-biyoinformatik-odevleri\03-Hafta\Odevler
+```
+
+WSL dağıtımınız farklı adlandırılmışsa (`Ubuntu-24.04` gibi) `Ubuntu` yerine
+`wsl -l -v` çıktısında görünen adı kullanın. Dosyaları Windows tarafında
+indirdiyseniz, WSL terminalinde `cp` veya VS Code Explorer ile bu klasöre
+kopyalayın.
+
 `.gitignore` dosyasını deponuzun ana klasörüne koyun veya mevcut dosyanızı
 güncel sürümle birleştirin. Bu sürüm, RStudio/Positron çalışma dosyaları,
 önizleme klasörleri ve diğer geçici dosyaların Git'e eklenmesini engeller.
