@@ -1,0 +1,363 @@
+# Hafta 4 — TRUBA üzerinde uçtan uca RNA-seq analizi
+
+Bu son derste öğrenciler, kamuya açık bir RNA-seq çalışmasını SRA/GEO'dan
+başlatıp TRUBA üzerinde ham okumalardan gen sayımlarına kadar işleyecek, ardından
+RStudio'da diferansiyel ifade ve aday genlerin sağkalım analizini yapacaktır.
+
+## Dersin ana sorusu
+
+Bir kanser hücre hattında hedeflenen bir genin baskılanması, diğer genlerin ifade
+profilini nasıl değiştirir ve bu değişen genlerden bazıları TCGA hastalarında
+sağkalım ile ilişkili midir?
+
+Bu soru iki farklı kanıt türünü bir araya getirir:
+
+1. **Deneysel karşılaştırma:** RNA-seq ve DESeq2 ile `DANCR knockdown` ve
+   `kontrol` gruplarını karşılaştırma.
+2. **Klinik ilişki:** Aday genlerin TCGA'daki ifade düzeyleri ile hasta sağkalımı
+   arasındaki ilişkiyi GEPIA ve yerel Cox orantılı riskler modeliyle inceleme.
+
+> Bu analiz, hücre hattındaki nedensel bir deney ile hastalardaki prognostik
+> ilişkiyi aynı şey olarak yorumlamaz. Sonuçlar hipotez üretir; klinik nedensellik
+> göstermez.
+
+## Önerilen uygulama verisi
+
+### GSE117415 — SUNE-1 nazofarenks karsinomu hücre hattı
+
+- Organizma: *Homo sapiens*
+- Tasarım: DANCR siRNA knockdown ve siRNA kontrolü
+- Öğretim tasarımı: üç knockdown ve üç kontrol biyolojik tekrar (`3 vs 3`)
+- Amaç: Hem gerçek bir kanser biyolojisi sorusu hem de dört saatlik debug
+  oturumunda yönetilebilir bir örnek sunmak
+
+Bu çalışma, depoda bulunan şu takip materyalleriyle uyumludur:
+
+- `~/RProjects/HPC-Tutorials/Truba/nf_rnaseq/5_DESeq2_GSE117415.Rmd`
+- `~/RProjects/HPC-Tutorials/Truba/nf_rnaseq/1_nf_fetch.slurm`
+- `~/RProjects/HPC-Tutorials/Truba/nf_rnaseq/2_nf_rnaseq.slurm`
+
+Öğrenciler doğrudan ezberlenmiş SRR listesi kullanmamalıdır. Önce GEO/SRA
+metadatasını `nf-core/fetchngs` ile almalı, üretilen `samplesheet.csv` dosyasını
+incelemeli ve yalnızca deney tasarımına uyan altı örneği seçmelidir. Örnek
+isimleri, grup etiketleri ve eşleşmeler ders günü yeniden doğrulanmalıdır.
+
+## Öğrenme çıktıları
+
+Ders sonunda öğrenci:
+
+- TRUBA'da Slurm ile etkileşimli ve batch iş çalıştırabilir.
+- Dört saatlik debug düğümü sınırını dikkate alarak küçük, yeniden başlatılabilir
+  bir analiz planlayabilir.
+- `nf-core/fetchngs` ile çalışma metadatası, SRA erişim kodları ve RNA-seq giriş
+  dosyaları üretebilir.
+- `nf-core/rnaseq` ile FASTQ → QC → hizalama → featureCounts akışını
+  çalıştırabilir.
+- Ham featureCounts tablolarını, örnek metadatası ile birlikte DESeq2'ye
+  aktarabilir.
+- PCA, örnek korelasyonu, MA/volkan grafiği ve FDR kullanarak sonuçları
+  değerlendirebilir.
+- Aday genleri GEPIA'da TCGA sağkalımı ile karşılaştırabilir.
+- Cox orantılı riskler modelini yerel olarak kurup hazard ratio, güven aralığı ve
+  p değerini doğru yorumlayabilir.
+- Sonuçları kanıt, sınırlılık ve yeniden üretilebilirlik açısından sunabilir.
+
+## Ders akışı
+
+### 1. Tasarım ve veri kontrolü
+
+Önce şu tabloyu doldurun. Bu tablo analiz başlamadan önce tamamlanmalıdır.
+
+| Alan | Değer |
+|---|---|
+| Çalışma | GSE117415 |
+| Organizma | İnsan |
+| Karşılaştırma | DANCR knockdown vs kontrol |
+| Biyolojik tekrar | 3 + 3 |
+| Birincil kontrast | `knockdown - control` |
+| Referans genom | `hg38` |
+| Hizalayıcı | `hisat2` |
+| Sayım | featureCounts, gene-level |
+
+Kontrol listesi:
+
+- Her örneğin biyolojik tekrar mı, teknik tekrar mı olduğunu kontrol edin.
+- Kontrol ve knockdown örneklerinin etiketlerini `sample_title` alanından doğrulayın.
+- FASTQ'ların paired-end veya single-end olduğunu kontrol edin.
+- Grup etiketi ile örnek dosyası adını elle eşleştirin; yalnızca dosya sırasına
+  güvenmeyin.
+
+### 2. TRUBA oturumu ve dosya sistemi
+
+PDF'deki komutlara uygun olarak önce `/arf/scratch` alanına geçin. Öğrenciler
+login düğümünde ağır indirme, dönüştürme veya hizalama çalıştırmamalıdır.
+
+```bash
+cd /arf/scratch
+sinfo
+srun -p debug -N 1 -n 1 -c 4 -A EGITIM_HESABI \
+  --time=00:30:00 --pty /usr/bin/bash -i
+```
+
+`EGITIM_HESABI` kendi hesap adıyla değiştirilmelidir. Etkileşimli oturum yalnızca
+kurulum, dosya kontrolü ve kısa denemeler içindir. Asıl işler `.slurm` dosyasıyla
+`sbatch` üzerinden gönderilir.
+
+Temel izleme komutları:
+
+```bash
+squeue -u "$USER"
+scontrol show job JOB_ID
+scancel JOB_ID
+```
+
+### 3. `nf-core/fetchngs`: metadatanın ve giriş dosyasının hazırlanması
+
+`fetchngs`, erişim kodlarından FASTQ'lara ek olarak örnek metadatası ve sonraki
+nf-core iş akışı için örnek tablosu oluşturur. Örneğin ilk giriş dosyası bir
+çalışma erişimi veya seçilmiş SRA erişim kodlarından oluşabilir:
+
+```text
+GSE117415
+```
+
+Eğer çalışma erişimi beklenenden fazla örnek döndürürse, `samplesheet.csv`
+oluştuktan sonra yalnızca tasarıma uyan altı örneği seçin. Seçim kararını bir
+`sample_metadata.tsv` dosyasında saklayın; bu dosya analiz raporunun parçasıdır.
+
+Örnek batch betiği:
+
+```bash
+#!/bin/bash
+#SBATCH -p debug
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 24
+#SBATCH --mem=48G
+#SBATCH -A EGITIM_HESABI
+#SBATCH -J nf_fetch_GSE117415
+#SBATCH -o /arf/scratch/%u/%x_%j.log
+#SBATCH -t 04:00:00
+
+set -euo pipefail
+
+module load lib/java/jdk-17
+export PATH="$HOME/bin:$PATH"
+export NXF_HOME="/arf/scratch/$USER/.nextflow"
+export NXF_WORK="/arf/scratch/$USER/nf_work_fetch_${SLURM_JOB_ID}"
+export NXF_APPTAINER_CACHEDIR="/arf/scratch/$USER/apptainer_cache"
+export APPTAINER_CACHEDIR="$NXF_APPTAINER_CACHEDIR"
+export TMPDIR="/arf/scratch/$USER/tmp_fetch_${SLURM_JOB_ID}"
+mkdir -p "$NXF_HOME" "$NXF_WORK" "$NXF_APPTAINER_CACHEDIR" "$TMPDIR"
+
+nextflow run nf-core/fetchngs \
+  --input /arf/home/$USER/isim_soyisim/gen_hizalama/input/GSE117415.csv \
+  --outdir /arf/home/$USER/isim_soyisim/gen_hizalama/fetchngs_GSE117415 \
+  --nf_core_pipeline rnaseq \
+  --download_method sratools \
+  -profile apptainer \
+  -c /arf/home/$USER/HPC-Tutorials/Truba/nf_rnaseq/run_fetch.config \
+  -resume
+```
+
+Göndermeden önce `EGITIM_HESABI`, e-posta, yollar ve giriş dosyası
+değiştirilmelidir. Debug düğümünün dört saat sınırı nedeniyle bu adımı ve
+RNA-seq adımını aynı anda başlatmayın; önce fetch işinin logunu ve çıktılarını
+kontrol edin.
+
+### 4. `nf-core/rnaseq`: hizalama ve gen sayımları
+
+Fetchngs çıktısındaki örnek tablosunu inceleyin:
+
+```bash
+head -n 5 /arf/home/$USER/isim_soyisim/gen_hizalama/fetchngs_GSE117415/samplesheet/samplesheet.csv
+```
+
+Sonra RNA-seq işini çalıştırın. Mevcut TRUBA şablonu `local` executor kullanır;
+bu, zaten ayrılmış debug düğümü içinde görevleri çalıştırır ve iç içe Slurm işi
+göndermeyi önler.
+
+```bash
+nextflow run nf-core/rnaseq \
+  -r 3816d48abd \
+  --input /arf/home/$USER/isim_soyisim/gen_hizalama/fetchngs_GSE117415/samplesheet/samplesheet.csv \
+  --outdir /arf/home/$USER/isim_soyisim/gen_hizalama/rnaseq_GSE117415 \
+  --genome hg38 \
+  --aligner hisat2 \
+  --featurecounts \
+  --featurecounts_group_type gene_id \
+  -profile apptainer \
+  -c /arf/home/$USER/HPC-Tutorials/Truba/nf_rnaseq/run_rnaseq.config \
+  -work-dir /arf/scratch/$USER/nf_work_rnaseq_GSE117415 \
+  -resume
+```
+
+İş zaman sınırına takılırsa `-resume` ile devam edin; çalışma dizinini ve çıktı
+yolunu değiştirmeyin. Aşağıdaki dosyaları teslim öncesi kontrol edin:
+
+- MultiQC raporu ve FastQC sonuçları
+- hizalama özetleri
+- featureCounts veya `ReadsPerGene.out.tab` dosyaları
+- nf-core pipeline raporu ve log dosyası
+- kullanılan config, Slurm betiği ve komut geçmişi
+
+### 5. RStudio ve DESeq2
+
+Öğrenciler yalnızca normalleştirilmiş ifadeyi değil, DESeq2'ye ham integer
+sayımları vermelidir. `N_unmapped`, `N_multimapping`, `N_noFeature` ve
+`N_ambiguous` satırları gen matrisi içine alınmamalıdır.
+
+Minimum iş akışı:
+
+```r
+library(DESeq2)
+
+# counts: satırlar genler, sütunlar örnekler; ham integer sayımlar
+# coldata: rownames(coldata) == colnames(counts)
+# coldata$condition: control veya knockdown
+
+dds <- DESeqDataSetFromMatrix(
+  countData = round(as.matrix(counts)),
+  colData = coldata,
+  design = ~ condition
+)
+
+keep <- rowSums(counts(dds) >= 10) >= 3
+dds <- dds[keep, ]
+dds <- DESeq(dds)
+
+res <- results(dds, contrast = c("condition", "knockdown", "control"))
+res <- res[order(res$padj), ]
+```
+
+Raporlanacak minimum görseller:
+
+- örnek korelasyon ısı haritası
+- VST/rlog sonrası PCA
+- MA grafiği
+- etiketlenmiş volkan grafiği
+- en anlamlı adayların count plot'ları
+
+`padj < 0.05` ve biyolojik olarak anlamlı bir `|log2FoldChange|` eşiği birlikte
+kullanılmalıdır. Sadece en küçük p değerine sahip genleri seçmek yeterli değildir.
+
+### 6. GEPIA ile TCGA sağkalım kontrolü
+
+DESeq2 sonucundan aday genleri seçin ve her aday için şu bilgileri kaydedin:
+
+| Gen | log2FC | padj | Yön | Hücresel hipotez |
+|---|---:|---:|---|---|
+| … | … | … | up/down | … |
+
+GEPIA'da gen sembolünü kullanarak ilgili kanser türündeki TCGA kohortunu seçin.
+Genin yüksek ve düşük ifade gruplarının overall survival eğrilerini, örnek
+sayısını, kesim yöntemini ve p değerini not edin. Birden fazla gen test ediliyorsa
+çoklu test sorununu ve veri tabanının varsayılan kesim yöntemini açıklayın.
+
+GEPIA sonucu, öğrencinin RNA-seq deneyinde bulduğu değişimin hastalarda aynı
+şekilde gözleneceğini kanıtlamaz. Hücre hattı modeli, TCGA tümör heterojenitesi
+ve klinik kovaryatlar birbirinden farklıdır.
+
+### 7. Yerel Cox orantılı riskler modeli
+
+GEPIA'daki grafik bir son kontrol olarak kullanılabilir; öğrenciler aynı soruyu
+yerel olarak da modellemelidir. Bunun için TCGA'dan indirilen ve en azından
+`time`, `status` ve aday gen ifade sütunlarını içeren bir tablo kullanın.
+
+```r
+library(survival)
+
+tcga <- read.csv("tcga_survival_expression.csv")
+
+# status: 1 = olay/death, 0 = censored
+fit <- coxph(
+  Surv(time, status) ~ gene_expression,
+  data = tcga
+)
+
+summary(fit)
+exp(coef(fit))                 # hazard ratio
+exp(confint(fit))              # %95 güven aralığı
+cox.zph(fit)                   # proportional hazards kontrolü
+```
+
+Kovaryatların mevcut olması halinde yaş, cinsiyet ve evre gibi değişkenler de
+modelde açıkça belirtilmelidir:
+
+```r
+fit_adjusted <- coxph(
+  Surv(time, status) ~ gene_expression + age + stage,
+  data = tcga
+)
+```
+
+Yorumlama:
+
+- `HR > 1`: ifade arttıkça olay riski artma yönünde ilişki.
+- `HR < 1`: ifade arttıkça olay riski azalma yönünde ilişki.
+- Güven aralığı 1'i içeriyorsa etki belirsiz olabilir.
+- p değeri tek başına biyolojik veya klinik önem göstermez.
+- Proportional-hazards varsayımı kontrol edilmeden Cox katsayısı kesin
+  yorumlanmamalıdır.
+
+## Dört saatlik debug düğümü için strateji
+
+- İlk denemede altı örnekle sınırlı kalın; tüm projeyi indirmeyin.
+- Container cache, Nextflow home ve work directory'yi scratch üzerinde tutun.
+- Çıktıları kalıcı `/arf/home/$USER` alanına yazın.
+- Her büyük adımı ayrı Slurm işi olarak gönderin.
+- `-resume` için `work-dir` yolunu değiştirmeyin.
+- Log dosyasında hata oluşmadan önceki son process'i belirleyin.
+- İşi tekrar başlatmadan önce disk alanını, bellek kullanımını ve örnek sayısını
+  kontrol edin.
+
+Örnek zincir:
+
+```bash
+FETCH_ID=$(sbatch --parsable 1_nf_fetch.slurm)
+sbatch --dependency=afterok:"$FETCH_ID" 2_nf_rnaseq.slurm
+```
+
+Bu zinciri kullanmadan önce ikinci betiğin, ilk işin gerçekten oluşturduğu
+`samplesheet.csv` yolunu kullandığını doğrulayın.
+
+## Öğrenci teslimi ve jüri sunumu
+
+Her öğrenci veya grup şunları teslim eder:
+
+1. Veri kaynağı, deney tasarımı ve örnek seçim tablosu.
+2. `fetchngs` ve `rnaseq` Slurm betikleri ile config dosyaları.
+3. QC raporu ve hizalama/sayım özetleri.
+4. DESeq2 kodu, PCA, MA/volkan grafikleri ve DEG tablosu.
+5. En fazla beş aday gen için GEPIA sağkalım özeti.
+6. En az bir aday gen için yerel Cox modeli ve varsayım kontrolü.
+7. Sonuçların sınırlılıkları ve yeniden üretilebilirlik notu.
+
+Sunumda şu sorulara cevap verilmelidir:
+
+- Gruplar gerçekten bağımsız biyolojik tekrarlar mı?
+- Örnekler PCA'da beklenen şekilde ayrılıyor mu?
+- En güçlü DEG'ler istatistiksel ve biyolojik olarak inandırıcı mı?
+- GEPIA ve yerel Cox sonuçları aynı mı; değilse olası nedenler neler?
+- Dört saatlik kaynak sınırı analizin hangi kararlarını etkiledi?
+
+## Kaynak materyaller
+
+- Bu ders için TRUBA dosyalarının kopyaları: [`truba/`](truba/)
+  - [`1_nf_fetch.slurm`](truba/1_nf_fetch.slurm): SRA/GEO verisini indirme
+  - [`2_nf_rnaseq.slurm`](truba/2_nf_rnaseq.slurm): RNA-seq hizalama ve sayım
+  - [`run_fetch.config`](truba/run_fetch.config): fetchngs kaynak ayarları
+  - [`run_rnaseq.config`](truba/run_rnaseq.config): rnaseq process kaynak ayarları
+
+Bu kopyalarda `EGITIM_HESABI`, `isim_soyisim` ve `your.email@example.org`
+yer tutucularını kendi TRUBA hesap bilgilerinizle değiştirin. Kişisel tutorial
+klasöründeki yolları doğrudan kullanmayın.
+
+- [TRUBA HPC Commands](/home/issamonoploly/Downloads/Truba%20HPC%20Commands.pdf)
+- `~/RProjects/HPC-Tutorials/Truba/nf_rnaseq/Readme.Rmd`
+- `~/RProjects/HPC-Tutorials/Truba/nf_rnaseq/run_fetch.config`
+- `~/RProjects/HPC-Tutorials/Truba/nf_rnaseq/run_rnaseq.config`
+- [nf-core/fetchngs](https://nf-co.re/fetchngs/)
+- [nf-core/rnaseq](https://nf-co.re/rnaseq/)
+- `03-Hafta/Ders-Materyalleri/DESeq2-ile-de-analizi.rmd`
+
