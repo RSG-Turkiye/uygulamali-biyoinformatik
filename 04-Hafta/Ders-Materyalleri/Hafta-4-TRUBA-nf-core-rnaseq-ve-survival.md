@@ -26,7 +26,8 @@ Bu soru iki farklı kanıt türünü bir araya getirir:
 Bu bölüm, analizde kullanılacak yazılımları kurar ve iki pipeline'ın hangi sırayla
 çalıştırılacağını gösterir. Aşağıdaki komutlar login düğümünde kısa kurulum ve
 kontrol için kullanılabilir; indirme, FASTQ dönüştürme ve hizalama işleri Slurm
-üzerinden gönderilmelidir.
+üzerinden gönderilmelidir. TRUBA'da hem `srun` hem de `sbatch` komutlarını
+`/arf/scratch` altında bir dizinden çalıştırın.
 
 ### 1. Kalıcı ve geçici klasörleri ayırın
 
@@ -34,8 +35,8 @@ kontrol için kullanılabilir; indirme, FASTQ dönüştürme ve hizalama işleri
 dosyalar, Nextflow work directory ve container cache için kullanılır.
 
 ```bash
-mkdir -p /arf/home/$USER/isim_soyisim/gen_hizalama/{input,logs}
-mkdir -p /arf/scratch/$USER/{nf_work_fetcher,nf_work_rnaseq,apptainer_cache}
+mkdir -p /arf/home/$USER/isim_soyisim/gen_hizalama/input
+mkdir -p /arf/scratch/$USER/{nf_work_fetcher,nf_work_rnaseq,apptainer_cache,logs}
 
 cd /arf/home/$USER/isim_soyisim/gen_hizalama
 pwd
@@ -83,11 +84,16 @@ yapıldıysa yalnızca sürümü kontrol edin:
 
 ```bash
 python3 -m pip install --user pipx
-python3 -m pipx ensurepath
 export PATH="$HOME/.local/bin:$PATH"
-pipx install nf-core
+python3 -m pipx install nf-core
 nf-core --version
 ```
+
+If `pipx` reports that `$HOME/.local/bin` is already in `PATH`, no further
+action is needed. If `nf-core --version` prints a version number, the
+installation is successful. A message saying that a newer `nf-core/tools`
+release is available is informational and does not indicate a failed
+installation.
 
 Container motorunu kontrol edin:
 
@@ -99,8 +105,9 @@ Kurulumları compute node üzerinde de doğrulamak için kısa bir etkileşimli 
 oturumu açabilirsiniz:
 
 ```bash
-srun -p debug -N 1 -n 1 -c 1 -A EGITIM_HESABI \
-  --time=00:15:00 --pty /usr/bin/bash -i
+cd /arf/scratch/$USER
+
+srun -p debug -N 1 -n 1 -c 1 -A EGITIM_HESABI --time=00:15:00 --pty /usr/bin/bash -i
 
 module load lib/java/jdk-17
 export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
@@ -108,6 +115,13 @@ nextflow info
 apptainer --version
 exit
 ```
+
+TRUBA interactive jobs must be launched from `/arf/scratch` (or a directory
+under it). Do not run the `srun` command while your current directory is under
+`/arf/home`. If `srun` prints a message such as `Lutfen islerinizi
+/arf/scratch/ dizini altinda calistiriniz`, the allocation was rejected and no
+compute-node shell was opened. In that case, commands typed afterward still run
+on the login node; return to the prompt, change directory to scratch, and retry.
 
 ### 3. Girdi dosyasını hazırlayın
 
@@ -154,10 +168,15 @@ başlatmayın.
 #### 4a. SRA/GEO indirme: `nf-core/fetchngs`
 
 ```bash
-cd /arf/home/$USER/isim_soyisim/gen_hizalama
-sbatch 1_nf_fetch.slurm
+cd /arf/scratch/$USER
+mkdir -p /arf/scratch/$USER/logs
+sbatch /arf/home/$USER/isim_soyisim/gen_hizalama/1_nf_fetch.slurm
 squeue -u "$USER"
 ```
+
+Slurm, betiği başlatmadan önce log dosyasını açar. Bu nedenle `logs/`
+klasörünü `sbatch` öncesinde oluşturun. Her iki işin logları
+`/arf/scratch/$USER/logs/` altında bulunur.
 
 İş numarasını not edin. İş bittikten sonra başarılı olduğunu ve samplesheet'in
 oluştuğunu kontrol edin:
@@ -175,8 +194,9 @@ head -n 5 fetchngs_GSE117415/samplesheet/samplesheet.csv
 `fetchngs` başarılı olduktan sonra:
 
 ```bash
-cd /arf/home/$USER/isim_soyisim/gen_hizalama
-sbatch 2_nf_rnaseq.slurm
+cd /arf/scratch/$USER
+mkdir -p /arf/scratch/$USER/logs
+sbatch /arf/home/$USER/isim_soyisim/gen_hizalama/2_nf_rnaseq.slurm
 squeue -u "$USER"
 ```
 
@@ -190,9 +210,12 @@ Dosya yolları ve örnek tablosu önceden doğrulanmışsa ikinci işi Slurm ba�
 ile otomatik olarak kuyruğa koyabilirsiniz:
 
 ```bash
-FETCH_ID=$(sbatch --parsable 1_nf_fetch.slurm)
+cd /arf/scratch/$USER
+mkdir -p /arf/scratch/$USER/logs
+FETCH_ID=$(sbatch --parsable /arf/home/$USER/isim_soyisim/gen_hizalama/1_nf_fetch.slurm)
 echo "fetchngs job: $FETCH_ID"
-sbatch --dependency=afterok:"$FETCH_ID" 2_nf_rnaseq.slurm
+sbatch --dependency=afterok:"$FETCH_ID" \
+  /arf/home/$USER/isim_soyisim/gen_hizalama/2_nf_rnaseq.slurm
 ```
 
 Bu komut `rnaseq` işini yalnızca `fetchngs` başarıyla biterse başlatır. Ancak
@@ -320,6 +343,12 @@ oluştuktan sonra yalnızca tasarıma uyan altı örneği seçin. Seçim kararı
 
 Örnek batch betiği:
 
+Nextflow 26.04 ve sonrasında varsayılan ayrıştırıcı, eski pipeline
+yapılandırmalarındaki `check_max` gibi Groovy işlevlerini kabul etmez.
+Bu derste `fetchngs` sürümünü `1.12.0` olarak sabitliyoruz ve iki betikte de
+`NXF_SYNTAX_PARSER=v1` ile eski ayrıştırıcıyı seçiyoruz.
+[Nextflow 26.04 geçiş rehberi](https://docs.seqera.io/nextflow/migrations/26-04)
+
 ```bash
 #!/bin/bash
 #SBATCH -p debug
@@ -329,13 +358,14 @@ oluştuktan sonra yalnızca tasarıma uyan altı örneği seçin. Seçim kararı
 #SBATCH --mem=48G
 #SBATCH -A EGITIM_HESABI
 #SBATCH -J nf_fetch_GSE117415
-#SBATCH -o /arf/scratch/%u/%x_%j.log
+#SBATCH -o /arf/scratch/%u/logs/%x_%j.log
 #SBATCH -t 04:00:00
 
 set -euo pipefail
 
 module load lib/java/jdk-17
 export PATH="$HOME/bin:$PATH"
+export NXF_SYNTAX_PARSER=v1
 export NXF_HOME="/arf/scratch/$USER/.nextflow"
 export NXF_WORK="/arf/scratch/$USER/nf_work_fetch_${SLURM_JOB_ID}"
 export NXF_APPTAINER_CACHEDIR="/arf/scratch/$USER/apptainer_cache"
@@ -344,6 +374,7 @@ export TMPDIR="/arf/scratch/$USER/tmp_fetch_${SLURM_JOB_ID}"
 mkdir -p "$NXF_HOME" "$NXF_WORK" "$NXF_APPTAINER_CACHEDIR" "$TMPDIR"
 
 nextflow run nf-core/fetchngs \
+  -r 1.12.0 \
   --input /arf/home/$USER/isim_soyisim/gen_hizalama/input/GSE117415.csv \
   --outdir /arf/home/$USER/isim_soyisim/gen_hizalama/fetchngs_GSE117415 \
   --nf_core_pipeline rnaseq \
@@ -371,6 +402,7 @@ bu, zaten ayrılmış debug düğümü içinde görevleri çalıştırır ve iç
 göndermeyi önler.
 
 ```bash
+export NXF_SYNTAX_PARSER=v1
 nextflow run nf-core/rnaseq \
   -r 3816d48abd \
   --input /arf/home/$USER/isim_soyisim/gen_hizalama/fetchngs_GSE117415/samplesheet/samplesheet.csv \
@@ -543,8 +575,12 @@ Yorumlama:
 Örnek zincir:
 
 ```bash
-FETCH_ID=$(sbatch --parsable 1_nf_fetch.slurm)
-sbatch --dependency=afterok:"$FETCH_ID" 2_nf_rnaseq.slurm
+cd /arf/scratch/$USER
+mkdir -p /arf/scratch/$USER/logs
+FETCH_ID=$(sbatch --parsable \
+  /arf/home/$USER/isim_soyisim/gen_hizalama/1_nf_fetch.slurm)
+sbatch --dependency=afterok:"$FETCH_ID" \
+  /arf/home/$USER/isim_soyisim/gen_hizalama/2_nf_rnaseq.slurm
 ```
 
 Bu zinciri kullanmadan önce ikinci betiğin, ilk işin gerçekten oluşturduğu

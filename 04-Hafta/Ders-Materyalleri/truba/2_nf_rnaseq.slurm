@@ -8,13 +8,15 @@
 #SBATCH --mail-type=FAIL
 #SBATCH --mail-user=your.email@example.org
 #SBATCH -J nf_rnaseq
-#SBATCH -o /arf/scratch/%u/%x_%j.log
+#SBATCH -o /arf/scratch/%u/logs/%x_%j.log
 #SBATCH -t 04:00:00
 
 set -euo pipefail
 
 module load lib/java/jdk-17
 export PATH="$HOME/bin:$PATH"
+# Use the legacy parser for the pinned RNA-seq revision.
+export NXF_SYNTAX_PARSER=v1
 
 cd /arf/scratch/$USER
 export NXF_HOME="/arf/scratch/$USER/.nextflow"
