@@ -1,0 +1,707 @@
+---
+title: "Hafta 4 · Melanomda IFN-γ yanıtından sağkalım analizine"
+output:
+  github_document:
+    html_preview: false
+    toc: true
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+[GSE152755](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE152755)
+verisinden sekiz melanom hücre hattının kontrol ve IFN-γ örneklerini
+karşılaştırıyoruz. IFN-γ maruziyeti 2–5 hafta sürmüştür. Her hücre hattı
+kendi kontrolüyle eşleşir. TNF örnekleri
+bu karşılaştırmanın dışında kalır.
+
+## DEG'leri ve yolakları bulduk, şimdi ne olacak?
+
+Bir diferansiyel ifade analizi, hangi genlerin deney koşuluna yanıt verdiğini
+gösterir. GSEA veya aşırı temsil analizi (ORA) bu listeyi biyolojik süreçlerle
+ilişkilendirir. Bu genlerden bazıları, deney koşulunu yansıtan birer **aday
+biyobelirteç** olabilir. Örneğin, tümörde bağışıklık yanıtını yansıtan bir
+ifade imzasının hastaların sağkalımıyla da ilişkili olup olmadığını sorabiliriz.
+
+Üç Petri kabında gözlenen bir yanıt, hastalarda ne olacağını tek başına
+göstermez. Bunun için klinik verileri ve takip süresi olan, araştırma sorumuza
+uygun bir **hasta kohortu** gerekir. İstatistiksel güç için hasta sayısı kadar
+gözlenen olay sayısına, takip süresine ve verilerin eksiksizliğine de bakarız.
+TCGA burada hücre hattından hastaya geçiş için bir referans kohortudur.
+TCGA'da geliştirdiğimiz bir klinik iddiayı ayrıca bağımsız bir hasta
+kohortunda sınarız.
+
+[The Cancer Genome Atlas (TCGA)](https://www.cancer.gov/ccg/research/genome-sequencing/tcga)
+33 kanser türünü kapsayan, genomik, epigenomik, transkriptomik, proteomik
+ve klinik veriler içeren bir kaynaktır. Bu derste deri melanomu kohortunun
+(SKCM) primer tümör örneklerini kullanıyoruz.
+
+![TCGA'da hastalara ait farklı veri katmanları](assets/tcga-data-layers.jpg)
+
+Başka hastalıklar ve araştırma soruları için [GEO](https://www.ncbi.nlm.nih.gov/geo/)
+ve hastalığa özgü veri arşivlerinde kohort arayabilirsiniz. Bazı çalışmalar
+işlenmiş ifade matrisi sunar. Bazılarında ham okumaları işlemeniz, örnek
+kimliklerini eşleştirmeniz ve takip bilgilerini ayrıca düzenlemeniz gerekir.
+Veriyi seçerken sonlanımın, örnek tipinin ve ölçümlerin hipotezinize uyduğunu
+kontrol edin.
+
+## GEPIA2 ile hızlı tarama, UCSC Xena ile özel analiz
+
+[GEPIA2](http://gepia2.cancer-pku.cn/#index) ile literatürden veya kendi
+deneyinizden gelen bir geni ya da gen listesini hızlıca inceleyebilirsiniz.
+[Survival Analysis](http://gepia2.cancer-pku.cn/#survival) ekranında **Gene**
+veya **Signatures** seçin, SKCM'yi ekleyin, **Overall Survival** ve **Median**
+ayarlarıyla eğriyi çizin. Kullandığınız kanser türünü, sonlanımı ve eşiği
+kaydedin. Dersteki R örneğinde primer tümör seçimi ve skor hesabı farklı
+olabileceğinden GEPIA2 ile aynı sayıları beklemiyoruz.
+
+![GEPIA2 ana sayfasında tek gen ve çoklu gen analizi](assets/gepia-home.png)
+
+![GEPIA2 sağkalım ekranında gen veya imza, sonlanım ve medyan seçimi](assets/gepia-survival.png)
+
+Yaş, cinsiyet veya evreye göre düzeltme ya da alt grup analizi için
+[UCSC Xena](https://xenabrowser.net/datapages/) üzerinden ifade ve klinik
+verileri alıp R'da eşleştiriyoruz. **TCGA Hub → TCGA Melanoma (SKCM)** sayfasında
+RNA-seq ifadesi, kopya sayısı değişimleri, DNA metilasyonu ve klinik veriler
+gibi ayrı veri katmanları bulunur. Bu uygulama yerel `HiSeqV2.gz`,
+`SKCM_clinicalMatrix` ve `SKCM_survival.txt` dosyalarını kullanır. Her
+katmanın örnek sayısı farklı olabilir.
+
+![Xena veri kataloğunda TCGA kohortları ve veri hub'ları](assets/xena-cohorts.png)
+
+![Xena SKCM sayfasında kopya sayısı, DNA metilasyonu ve RNA-seq](assets/xena-skcm.png)
+
+## IFN-γ deneyi tümör mikroçevresinin hangi kısmını modelliyor?
+
+Tümöre giren aktive T hücreleri ve NK hücreleri IFN-γ salgılayabilir.
+Melanom hücrelerine kültürde IFN-γ vermek, bağışıklık kaynaklı bu
+inflamatuvar sinyale tümör hücrelerinin verdiği yanıtı, çok hücreli
+ko-kültüre gerek kalmadan ölçmemizi sağlar. Hasta tümöründe ölçülen toplu
+RNA ifadesi ise tümör ve bağışıklık hücrelerinin karışımından gelebilir.
+Bu yüzden hastada yüksek imza skoru, tek başına hücre infiltrasyonunun
+doğrudan bir ölçümü olarak kullanılamaz.
+
+Analizi yeniden çalıştırmak için [R Markdown kaynak dosyasını](DE-GSE152755-FPKM.Rmd)
+açın ve aşağıdaki paketleri kurduktan sonra **Knit** seçeneğini kullanın.
+
+## Çalışma ortamının hazırlanması
+
+### Paketlerin kurulması
+
+Eksik paketleri kurmak için bu bloğu internet bağlantısı varken elle
+çalıştırın. **Knit** sırasında paket kurulumu yapılmaz.
+
+```{r paketleri-kur, eval=FALSE}
+cran_packages <- c("BiocManager", "knitr", "rmarkdown", "pheatmap", "ggplot2",
+                   "ggrepel", "scales", "survival", "survminer")
+bioc_packages <- c("limma", "fgsea", "BiocParallel")
+
+missing_cran <- setdiff(cran_packages, rownames(installed.packages()))
+if (length(missing_cran) > 0L) {
+  install.packages(missing_cran, repos = "https://cloud.r-project.org")
+}
+
+missing_bioc <- setdiff(bioc_packages, rownames(installed.packages()))
+if (length(missing_bioc) > 0L) {
+  BiocManager::install(missing_bioc, ask = FALSE, update = FALSE)
+}
+```
+
+### R oturumunun hazırlanması
+
+Blokları elle çalıştırırken isterseniz önce çalışma alanını temizleyin.
+
+```{r ortami-temizle, eval=FALSE}
+rm(list = ls(all.names = TRUE))
+invisible(gc())
+```
+
+```{r oturum-ayarlari}
+options(scipen = 999, stringsAsFactors = FALSE)
+set.seed(123)
+```
+
+### Paketlerin yüklenmesi
+
+```{r paketleri-yukle, message=FALSE}
+library(knitr)
+library(limma)
+library(pheatmap)
+library(ggplot2)
+library(ggrepel)
+library(scales)
+library(fgsea)
+library(BiocParallel)
+library(survival)
+library(survminer)
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(error = FALSE, fig.path = "figures/")
+```
+
+Ders verileri Rmd dosyasının yanındaki `data/` klasöründen okunur.
+
+## Girdi ve örnek eşleştirme
+
+```{r girdi-ve-ornekler}
+data_dir <- "data"
+output_dir <- Sys.getenv("MELANOMA_OUTPUT_DIR", "melanoma-results")
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+geo <- readRDS(file.path(data_dir, "GSE152755-FPKM.rds"))
+fpkm <- geo$fpkm
+samples <- geo$samples
+stopifnot(identical(geo$accession, "GSE152755"),
+          identical(colnames(fpkm), rownames(samples)),
+          nrow(samples) == 16L, all(table(samples$cell_line, samples$treatment) == 1L),
+          all(is.finite(fpkm)), all(fpkm >= 0))
+knitr::kable(samples)
+expression <- log2(fpkm[rowSums(fpkm >= 1) >= 8, , drop = FALSE] + 1)
+```
+
+## Örnek kalite kontrolü
+
+Hafta 3'teki ısı haritasında olduğu gibi örnekleri Pearson korelasyonuna
+göre karşılaştırıp `1 − korelasyon` uzaklığıyla kümeliyoruz.
+
+```{r sample-qc, fig.width=10, fig.height=8}
+palette <- colorRampPalette(c("#2166AC", "#F7F7F7", "#B2182B"))(101)
+group_colors <- c(control = "#30343B", IFNg = "#A36B00")
+annotation_colors <- list(treatment = group_colors)
+sample_cor <- cor(expression)
+tree <- hclust(as.dist(1 - sample_cor), method = "complete")
+cor_min <- min(0.99, floor(100 * min(sample_cor)) / 100)
+pheatmap(sample_cor, cluster_rows = tree, cluster_cols = tree,
+         annotation_col = samples, annotation_colors = annotation_colors,
+         color = palette, breaks = seq(cor_min, 1, length.out = 102),
+         display_numbers = TRUE, number_format = "%.2f",
+         fontsize_number = 7, angle_col = "45",
+         main = "Örnekler arası Pearson korelasyonu")
+```
+
+
+### PCA
+
+```{r pca, fig.width=8, fig.height=6}
+pca <- prcomp(t(expression))
+variance <- 100 * pca$sdev^2 / sum(pca$sdev^2)
+scores <- cbind(samples, as.data.frame(pca$x[, 1:2]))
+scores$sample <- rownames(scores)
+ggplot2::ggplot(scores, ggplot2::aes(PC1, PC2, color = treatment)) +
+  ggplot2::geom_line(ggplot2::aes(group = cell_line), color = "grey65") +
+  ggplot2::geom_point(size = 3) +
+  ggrepel::geom_text_repel(ggplot2::aes(label = sample), seed = 123,
+                           show.legend = FALSE) +
+  ggplot2::scale_colour_manual(values = group_colors, labels = c("Kontrol", "IFN-γ")) +
+  ggplot2::labs(x = sprintf("PC1 (%.1f%%)", variance[1]),
+                y = sprintf("PC2 (%.1f%%)", variance[2])) +
+  ggplot2::theme_minimal()
+```
+
+## Eşleştirilmiş limma analizi
+
+Model hücre hatları arasındaki temel ifade farklarını hesaba katar.
+Pozitif katsayı, IFN-γ grubunda log2(FPKM + 1) ölçeğinde daha yüksek ifade
+anlamına gelir. Her gen için en az sekiz örnekte FPKM ≥ 1 koşulunu uyguladık.
+
+```{r model}
+design <- model.matrix(~ cell_line + treatment, samples)
+fit <- eBayes(lmFit(expression, design), trend = TRUE)
+result <- topTable(fit, coef = "treatmentIFNg", number = Inf)
+result <- data.frame(symbol = rownames(result), result, row.names = NULL)
+degs <- subset(result, adj.P.Val < 0.05 & abs(logFC) >= 1)
+write.csv(result, file.path(output_dir, "all_genes.csv"), row.names = FALSE)
+write.csv(degs, file.path(output_dir, "DEGs.csv"), row.names = FALSE)
+cat(nrow(degs), "gen eşikleri geçti.\n")
+knitr::kable(head(degs, 10), digits = 3)
+```
+
+
+## Volcano grafiği
+
+```{r volcano, fig.width=8, fig.height=6}
+volcano <- transform(result, direction = ifelse(
+  adj.P.Val < 0.05 & abs(logFC) >= 1,
+  ifelse(logFC > 0, "Artan", "Azalan"), "Eşik dışı"
+))
+ggplot2::ggplot(volcano, ggplot2::aes(logFC, -log10(pmax(adj.P.Val, .Machine$double.xmin)),
+                                    color = direction)) +
+  ggplot2::geom_point(alpha = 0.55, size = 1.2) +
+  ggplot2::geom_vline(xintercept = c(-1, 1), linetype = 2) +
+  ggplot2::geom_hline(yintercept = -log10(0.05), linetype = 2) +
+  ggplot2::scale_colour_manual(values = c(Azalan = "#2166AC", "Eşik dışı" = "#BDBDBD",
+                                            Artan = "#B2182B")) +
+  ggplot2::labs(x = "IFN-γ − kontrol (log2 FPKM + 1)",
+                y = "−log10(BH düzeltilmiş p)", color = "İfade değişimi") +
+  ggplot2::theme_minimal()
+```
+
+## Hallmark GSEA
+
+Test edilen tüm genleri limma'nın moderasyonlu t istatistiğine göre
+sıralıyoruz. Pozitif NES, yolak genlerinin sıralamanın IFN-γ yönündeki
+ucunda biriktiğini gösterir. Hallmark gen setleri yerel RDS dosyasından okunur.
+
+```{r gsea, fig.width=8, fig.height=5}
+hallmark_data <- readRDS(file.path(data_dir, "MSigDB-Hallmark-human.rds"))
+hallmark <- hallmark_data$sets
+cat("MSigDB sürümü:", hallmark_data$version, "\n")
+ranks <- sort(setNames(result$t, result$symbol), decreasing = TRUE)
+set.seed(42)
+enrichment <- as.data.frame(fgsea::fgseaMultilevel(hallmark, ranks,
+                                                  minSize = 15, maxSize = 500,
+                                                  BPPARAM = BiocParallel::SerialParam()))
+enrichment <- enrichment[order(enrichment$padj), ]
+flat <- enrichment
+flat$leadingEdge <- vapply(flat$leadingEdge, paste, character(1), collapse = ";")
+write.csv(flat, file.path(output_dir, "hallmark_GSEA.csv"), row.names = FALSE)
+knitr::kable(head(flat[c("pathway", "NES", "padj", "size")], 10), digits = 3)
+fgsea::plotEnrichment(hallmark[["HALLMARK_INTERFERON_GAMMA_RESPONSE"]], ranks) +
+  ggplot2::labs(title = "Hallmark IFN-γ yanıtı") + ggplot2::theme_bw()
+gsea_terms <- head(enrichment, 10)
+gsea_terms$label <- gsub("_", " ", sub("^HALLMARK_", "", gsea_terms$pathway))
+ggplot2::ggplot(gsea_terms, ggplot2::aes(NES, reorder(label, NES), colour = padj)) +
+  ggplot2::geom_vline(xintercept = 0, linetype = "dashed", colour = "grey55") +
+  ggplot2::geom_point(size = 3) +
+  ggplot2::scale_colour_gradient(low = "#B2182B", high = "#2166AC",
+                                 labels = scales::label_scientific()) +
+  ggplot2::labs(title = "Hallmark GSEA", y = NULL, colour = "Düzeltilmiş p") +
+  ggplot2::theme_bw()
+```
+
+## İlk 20 genin ifade ısı haritası
+
+Hafta 3'te olduğu gibi her genin kendi ortalamasını çıkarıyoruz. Renkler
+genin örnekler arasındaki göreli ifadesini gösterir.
+
+```{r gene-heatmap, fig.width=10, fig.height=8}
+top <- head(degs$symbol, 20)
+mat <- expression[top, , drop = FALSE]
+mat <- sweep(mat, 1, rowMeans(mat), "-")
+limit <- max(abs(mat), .Machine$double.eps)
+pheatmap(mat, annotation_col = samples, annotation_colors = annotation_colors,
+         color = palette, breaks = seq(-limit, limit, length.out = 102),
+         fontsize_row = 8, angle_col = "45",
+         main = "İlk 20 genin ifadesi\nGen ortalamasından fark (log2 ölçeği)")
+```
+
+## TCGA-SKCM için adaylar
+
+IFN-γ Hallmark kümesinin pozitif zenginleşmesine en çok katkı veren
+genlerden (leading edge), DE eşiklerini geçen ve ifadesi artan ilk 20
+geni moderasyonlu t istatistiğine göre seçiyoruz. Bu uygulamada C1S için
+tek gen modeli kurmuyoruz. Sıralamada GEO deneyinin sonuçlarını kullanıyoruz.
+
+```{r candidates}
+ifng_pathway <- "HALLMARK_INTERFERON_GAMMA_RESPONSE"
+leading_edge <- enrichment$leadingEdge[[match(ifng_pathway, enrichment$pathway)]]
+eligible <- subset(degs, symbol %in% leading_edge & logFC > 0 & symbol != "C1S")
+shortlist <- head(eligible[order(-eligible$t), c("symbol", "logFC", "adj.P.Val")], 20)
+stopifnot(nrow(shortlist) == 20L)
+write.csv(shortlist, file.path(output_dir, "TCGA_SKCM_candidates.csv"),
+          row.names = FALSE)
+knitr::kable(shortlist, digits = 3)
+```
+
+## TCGA-SKCM kohortu ve veri eşleştirme
+
+GSE152755 analizinden gelen 20 aday geni, TCGA-SKCM'de genel sağkalımla
+ilişkileri açısından inceliyoruz. Ana analizde primer tümör örneklerini
+kullanıyoruz. Sonuçlar bu örnek grubuna aittir. Xena HiSeqV2 değerleri zaten
+log2 ölçeğindedir.
+
+```{r skcm-setup, message=FALSE}
+xena_dir <- "data/TCGA-SKCM"
+output_dir <- Sys.getenv("SKCM_OUTPUT_DIR", "skcm-survival-results")
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+candidates <- shortlist$symbol
+expr <- read.delim(file.path(xena_dir, "HiSeqV2.gz"), check.names = FALSE)
+os <- read.delim(file.path(xena_dir, "SKCM_survival.txt"), check.names = FALSE)
+clinical <- read.delim(file.path(xena_dir, "SKCM_clinicalMatrix"),
+                       na.strings = c("", "NA", "[Not Available]", "[Not Applicable]"))
+stopifnot(!anyDuplicated(os$sample), !anyDuplicated(clinical$sampleID))
+
+idx <- match(candidates, expr[[1]])
+if (anyNA(idx)) {
+  message("Xena matrisinde bulunmayan adaylar: ", paste(candidates[is.na(idx)], collapse = ", "))
+}
+candidates <- candidates[!is.na(idx)]
+stopifnot(length(candidates) == 20L)
+values <- as.data.frame(t(expr[idx[!is.na(idx)], -1, drop = FALSE]))
+names(values) <- candidates
+values$sample <- rownames(values)
+
+clinical_fields <- c("sampleID", "sample_type", "age_at_initial_pathologic_diagnosis",
+                     "gender", "weight", "pathologic_stage")
+cohort <- merge(os[c("sample", "_PATIENT", "OS", "OS.time")], values, by = "sample")
+cohort <- merge(cohort, clinical[clinical_fields], by.x = "sample", by.y = "sampleID")
+cohort <- subset(cohort, sample_type == "Primary Tumor" & OS %in% c(0, 1) &
+                           is.finite(OS.time) & OS.time >= 0)
+stopifnot(nrow(cohort) > 0, !anyNA(cohort[["_PATIENT"]]),
+          !anyDuplicated(cohort[["_PATIENT"]]))
+stage_group <- ifelse(grepl("^Stage (III|IV)", cohort$pathologic_stage), "III–IV",
+                      ifelse(grepl("^Stage I|^I/II NOS$", cohort$pathologic_stage),
+                             "I–II", NA_character_))
+cohort$stage <- factor(stage_group, levels = c("I–II", "III–IV"))
+cohort$sex <- factor(cohort$gender, levels = c("FEMALE", "MALE"))
+cat(nrow(cohort), "hasta,", sum(cohort$OS), "ölüm olayı.\n")
+```
+
+## Cox modeli ve orantılı hazard varsayımı
+
+Adayların ifadesini sürekli değişken olarak kullanıyoruz. HR, Xena'nın
+log2 ifade ölçeğinde bir birim artışa karşılık gelir. 20 adayın Cox
+p değerlerine Benjamini–Hochberg düzeltmesi uyguluyoruz.
+
+```{r cox}
+cox_results <- do.call(rbind, lapply(candidates, function(gene) {
+  dat <- data.frame(time = cohort$OS.time, event = cohort$OS,
+                    expression = cohort[[gene]])
+  model <- coxph(Surv(time, event) ~ expression, data = dat)
+  stats <- summary(model)
+  data.frame(gene = gene, n = model$n, events = model$nevent,
+             HR = stats$conf.int[1, "exp(coef)"],
+             lower95 = stats$conf.int[1, "lower .95"],
+             upper95 = stats$conf.int[1, "upper .95"],
+             p = stats$coefficients[1, "Pr(>|z|)"],
+             PH_p = cox.zph(model)$table["expression", "p"])
+}))
+cox_results$padj <- p.adjust(cox_results$p, method = "BH")
+knitr::kable(cox_results, digits = 3)
+write.csv(cox_results, file.path(output_dir, "cox_results.csv"), row.names = FALSE)
+```
+
+Hücre hattında IFN-γ yanıtı ile hastalarda sağkalım ilişkisi farklı sorulardır.
+Buradaki sonuçlar aday üretir ve bağımsız bir kohortta doğrulama gerektirir.
+
+## Yolak skorları ve sağkalım
+
+Pozitif NES ve GSEA FDR < 0.05 ölçütlerini karşılayan ilk üç yolak
+IFN-γ deneyinden seçilir. TCGA'da her genin ifadesini hastalar arasında
+standartlaştırıp her yolağın leading-edge genlerinin ortalamasını alıyoruz.
+HR, yolak skorunda
+bir standart sapmalık artış içindir. Bu skor ifade temelli bir özettir.
+
+```{r pathway-cox}
+score_pathway <- function(pathway) {
+  members <- enrichment$leadingEdge[[match(pathway, enrichment$pathway)]]
+  genes <- intersect(members, expr[[1]])
+  matrix <- as.matrix(expr[match(genes, expr[[1]]), cohort$sample, drop = FALSE])
+  valid <- apply(matrix, 1, function(x) all(is.finite(x)) && sd(x) > 0)
+  stopifnot(sum(valid) >= 10)
+  score <- as.numeric(scale(rowMeans(scale(t(matrix[valid, , drop = FALSE])))))
+  transform(cohort, score = score, genes_used = sum(valid))
+}
+selected <- head(subset(enrichment, NES > 0 & padj < 0.05)$pathway, 3)
+pathway_results <- lapply(selected, function(pathway) {
+  dat <- score_pathway(pathway)
+  mod <- coxph(Surv(OS.time, OS) ~ score, data = dat)
+  ci <- exp(confint(mod))[1, ]
+  data.frame(pathway, genes_used = dat$genes_used[1], n = mod$n, events = mod$nevent,
+             HR = exp(unname(coef(mod))), lower95 = unname(ci[1]),
+             upper95 = unname(ci[2]), p = summary(mod)$coefficients[1, "Pr(>|z|)"],
+             PH_p = cox.zph(mod)$table["score", "p"])
+})
+if (length(pathway_results)) {
+  pathway_results <- do.call(rbind, pathway_results)
+  pathway_results$padj <- p.adjust(pathway_results$p, "BH")
+  write.csv(pathway_results, file.path(output_dir, "pathway_cox.csv"), row.names = FALSE)
+  knitr::kable(pathway_results, digits = 3)
+} else {
+  cat("Pozitif GSEA eşiğini geçen yolak bulunamadı.")
+}
+```
+
+## Kaplan–Meier eğrisini adım adım okuyalım
+
+1. **Basamak aşağı iner.** O anda tanımladığımız olay gözlenmiştir. Genel
+   sağkalımda olay herhangi bir nedenden ölümdür. Nükse kadar geçen süreyi
+   inceliyorsak olay, protokolde tanımlandığı biçimde nüks olabilir.
+2. **Dikey çentik (|) sağ sansürdür.** Hasta o ana kadar olaysız izlenmiştir.
+   Çalışmanın bitmesi veya takibin kesilmesi nedeniyle sonraki durumu
+   bilinmez. Çentik eğriyi düşürmez.
+3. **Risk tablosu** her zaman noktasında hâlâ takipte ve olaysız olan hasta
+   sayısını gösterir. Olaylar ve sansürler sonraki risk kümesini küçültür.
+
+```{r km-okuma-semasi, echo=FALSE, fig.width=8, fig.height=4.3}
+toy_km <- data.frame(time = c(0, 2, 5, 8), survival = c(1, .8, 8/15, 8/15))
+ggplot(toy_km, aes(time, survival)) +
+  geom_step(linewidth = 1.15, colour = group_colors["control"]) +
+  geom_segment(x = 4, xend = 4, y = .755, yend = .845,
+               colour = group_colors["IFNg"], linewidth = 1.4) +
+  annotate("label", x = 1.45, y = .51, label = "1 · Olay\nEğri düşer", size = 4) +
+  annotate("segment", x = 1.75, xend = 2, y = .61, yend = .865,
+           arrow = grid::arrow(length = grid::unit(2, "mm"))) +
+  annotate("label", x = 5.55, y = .96, label = "2 · Sağ sansür\nEğri aynı düzeyde kalır",
+           size = 4, colour = group_colors["IFNg"]) +
+  annotate("segment", x = 4.65, xend = 4.06, y = .91, yend = .84,
+           colour = group_colors["IFNg"], arrow = grid::arrow(length = grid::unit(2, "mm"))) +
+  scale_y_continuous(limits = c(0, 1.05), labels = scales::label_percent()) +
+  labs(title = "Kaplan–Meier eğrisinde olay ve sansür",
+       subtitle = "Temsili örnek · başlangıçta 5 kişi risk altında",
+       x = "Takip süresi", y = "Sağkalım olasılığı") +
+  theme_minimal(base_size = 13)
+```
+
+## Medyan kesimi ve 20 genlik imza
+
+Sınıftaki öğrencileri sınav notuna göre küçükten büyüğe sıraladığınızı
+düşünün. Ortadaki çizgi sınıfı ikiye böler. Bu örnekte not yerine her hastanın
+imza skoru kullanılır. Önce 20 genin her birini hastalar arasında
+standartlaştırır, sonra hasta başına ortalamasını alırız. Cox modelinde
+bir birim, son skorun bir standart sapmasına karşılık gelir.
+
+```{r medyan-semasi, echo=FALSE, fig.width=8, fig.height=4}
+class_marks <- data.frame(rank = 1:10, mark = c(42, 48, 50, 56, 58, 65, 70, 76, 83, 92),
+                          group = rep(c("Alt %50", "Üst %50"), each = 5))
+ggplot(class_marks, aes(rank, mark, colour = group)) +
+  geom_vline(xintercept = c(3.5, 5.5, 7.5), linetype = c("dotted", "dashed", "dotted"),
+             colour = c("grey70", "grey30", "grey70")) +
+  geom_point(size = 4) +
+  annotate("text", x = 5.5, y = 96, label = "2 · Medyan kesimi", size = 4) +
+  annotate("text", x = c(3.5, 7.5), y = 40, label = c("1. çeyrek", "3. çeyrek"), size = 3.4) +
+  scale_colour_manual(values = unname(group_colors)) +
+  scale_x_continuous(breaks = 1:10) +
+  labs(title = "1 · Öğrencileri notlarına göre sırala",
+       subtitle = "3 · Medyanın iki yanını karşılaştır · noktalı çizgiler çeyrek kesimlerini gösterir",
+       x = "Sınıftaki sıra", y = "Temsili sınav notu", colour = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom")
+```
+
+Kaplan–Meier çiziminde tüm kohortun medyanını tek eşik olarak kullanıyoruz.
+Medyanla eşit skorlar düşük gruba girer. Cox modelinde skor süreklidir.
+Yaş, cinsiyet ve evreyi aynı modele dahil ederiz. `cox.zph()` tablosu,
+orantılı hazard varsayımını değerlendirmek için kullanılır.
+
+```{r pathway-km, fig.width=8, fig.height=6}
+signature_matrix <- as.matrix(cohort[candidates])
+stopifnot(all(is.finite(signature_matrix)), all(apply(signature_matrix, 2, sd) > 0))
+km_data <- transform(cohort, score = as.numeric(scale(rowMeans(scale(signature_matrix)))))
+km_data$group <- factor(ifelse(km_data$score > median(km_data$score),
+                              "Yüksek", "Düşük"), levels = c("Düşük", "Yüksek"))
+model_data <- subset(km_data, complete.cases(age_at_initial_pathologic_diagnosis, sex, stage))
+adjusted <- coxph(Surv(OS.time, OS) ~ score + I(age_at_initial_pathologic_diagnosis / 10) +
+                    sex + stage, data = model_data)
+print(summary(adjusted))
+ph <- cox.zph(adjusted)
+print(ph)
+```
+
+## Medyan gruplarında kimler var?
+
+GEPIA'da bir geni hızlıca `top 50%` ve `bottom 50%` olarak ayırıp Kaplan–Meier
+grafiği çizmek, keşif için kullanışlı bir başlangıçtır. Ancak bu karşılaştırma
+yaş, cinsiyet veya evre gibi değişkenleri hesaba katmaz. Aşağıdaki grafik aynı
+fikri gösterir; sonraki grafikler ise IFN-γ skorunu evre ve cinsiyet alt
+gruplarında aynı medyan kesimiyle inceler. Küçük bir log-rank p değeri
+görsek bile yüksek ve düşük skor gruplarındaki evre, yaş ve cinsiyet
+dağılımlarını ayrıca incelememiz gerekir. Aşağıdaki çapraz tablo cinsiyet
+dağılımını gösterir. Alt grup eğrileri ve düzeltilmiş model farklı
+sorulara cevap verir.
+
+```{r survival-subgroups, fig.width=11, fig.height=7}
+km_plot <- function(dat, title, palette = unname(group_colors)) {
+  fit <- survfit(Surv(OS.time, OS) ~ group, data = dat)
+  ggsurvplot(fit, data = dat, risk.table = TRUE, conf.int = TRUE,
+             pval = TRUE, palette = palette, ggtheme = theme_minimal(),
+             title = title, legend.title = "İmza skoru", legend.labs = levels(dat$group),
+             xlim = c(0, max(km_data$OS.time)),
+             xlab = "Gün", ylab = "Genel sağkalım olasılığı")
+}
+
+# 1. GEPIA-benzeri, düzeltilmemiş top-vs-bottom karşılaştırması.
+print(km_plot(km_data, "20 genlik IFN-γ imzası · tüm primer tümörler"))
+
+# 2. Evre bilinen hastalarda aynı karşılaştırma.
+print(km_plot(subset(km_data, stage == "I–II"), "20 genlik IFN-γ imzası · evre I–II"))
+print(km_plot(subset(km_data, stage == "III–IV"), "20 genlik IFN-γ imzası · evre III–IV"))
+
+# 3. Cinsiyete göre ayrı paneller: bu bir etkileşim testi değildir;
+#    yalnızca görsel bir alt grup incelemesidir.
+women <- subset(km_data, sex == "FEMALE")
+men <- subset(km_data, sex == "MALE")
+print(km_plot(women, "20 genlik IFN-γ imzası · kadınlar"))
+print(km_plot(men, "20 genlik IFN-γ imzası · erkekler"))
+
+group_balance <- with(km_data, table(sex, group))
+knitr::kable(group_balance)
+logrank_p <- function(dat) {
+  test <- survdiff(Surv(OS.time, OS) ~ group, data = dat)
+  pchisq(test$chisq, df = 1, lower.tail = FALSE)
+}
+km_summary <- data.frame(
+  grup = c("Tümü", "Kadınlar", "Erkekler"),
+  n = c(nrow(km_data), nrow(women), nrow(men)),
+  olay = c(sum(km_data$OS), sum(women$OS), sum(men$OS)),
+  p = vapply(list(km_data, women, men), logrank_p, numeric(1))
+)
+knitr::kable(km_summary, digits = 3)
+write.csv(km_summary, file.path(output_dir, "signature_km.csv"), row.names = FALSE)
+```
+
+Alt grup grafiklerinde örnek sayısı azalacağı için güven aralıkları genişleyebilir.
+Bu grafikler tek başına kesin bir sonuç veya etkileşim kanıtı değildir. Etkileşimi
+formal olarak test etmek için Cox modeline `score * stage` veya `score * sex`
+terimi eklenebilir.
+
+```{r interaction-models, results='asis'}
+interaction_models <- list()
+if (sum(complete.cases(km_data[, c("score", "stage")])) >= 20) {
+  interaction_models$stage <- coxph(Surv(OS.time, OS) ~ score * stage +
+                                      age_at_initial_pathologic_diagnosis,
+                                    data = km_data)
+}
+if (sum(complete.cases(km_data[, c("score", "gender")])) >= 20) {
+  interaction_models$sex <- update(adjusted, . ~ . + score:sex)
+}
+if (length(interaction_models)) {
+  interaction_table <- do.call(rbind, lapply(names(interaction_models), function(nm) {
+    sm <- summary(interaction_models[[nm]])
+    terms <- grep(":", rownames(sm$coefficients), value = TRUE)
+    if (!length(terms)) return(NULL)
+    data.frame(model = nm, term = terms,
+               HR = sm$conf.int[terms, "exp(coef)"],
+               p = sm$coefficients[terms, "Pr(>|z|)"])
+  }))
+  if (!is.null(interaction_table)) {
+    write.csv(interaction_table, file.path(output_dir, "signature_interactions.csv"),
+              row.names = FALSE)
+    print(knitr::kable(interaction_table, digits = 3))
+  }
+}
+```
+
+## Klinik değişkenler ve gen ifadesi: forest grafiği
+
+1. Ortadaki dikey çizgi **HR = 1** referansıdır. Nokta veya kare, modelin
+   tahmin ettiği hazard oranını gösterir.
+2. Nokta **sağdaysa** olayın anlık hızı daha yüksek, **soldaysa** daha
+   düşüktür. Genel sağkalım modelinde olay ölümdür. Nüks modelinde aynı
+   okuma nüks için yapılır.
+3. Yatay çizgi **%95 güven aralığıdır**. Dar aralık daha hassas tahmin
+   anlamına gelir. Aralık 1'i kapsıyorsa HR = 1 de verilerle uyumludur.
+   Tahminin büyüklüğünü ve belirsizliğini birlikte okuyun.
+
+```{r forest-okuma-semasi, echo=FALSE, fig.width=8, fig.height=4}
+toy_hr <- data.frame(
+  row = factor(c("Daha düşük olay hızı", "Yön belirsiz", "Daha yüksek olay hızı"),
+               levels = c("Daha yüksek olay hızı", "Yön belirsiz", "Daha düşük olay hızı")),
+  HR = c(.57, 1.05, 1.8), lower = c(.44, .62, 1.41), upper = c(.74, 1.78, 2.3),
+  colour = unname(c(group_colors["control"], "grey55", group_colors["IFNg"]))
+)
+ggplot(toy_hr, aes(HR, row, colour = colour)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey45") +
+  geom_errorbar(aes(xmin = lower, xmax = upper), orientation = "y", width = .12) +
+  geom_point(shape = 15, size = 4) +
+  scale_colour_identity() +
+  scale_x_log10(breaks = c(.5, 1, 2), limits = c(.4, 2.5)) +
+  labs(title = "1 · Referansı bul      2 · Noktaya bak      3 · Aralığı oku",
+       subtitle = "Temsili Cox tahminleri · ortadaki satırın güven aralığı 1'i kapsıyor",
+       x = "Hazard oranı (%95 güven aralığı)", y = NULL) +
+  theme_minimal(base_size = 13)
+```
+
+İlk panelde yaş (10 yıl), cinsiyet, ağırlık (1 standart sapma) ve patolojik
+evre aynı Cox modeline girer. İkinci panelde her gen için ayrı bir model
+kurulur ve yaş ile evreye göre düzeltme yapılır. Gen etkileri bir standart
+sapmalık ifade artışı içindir. Modeller eksiksiz gözlemleri kullanır.
+Grafikte her tahmin için hasta ve olay sayısı gösterilir. Ağırlığın ölçüm
+zamanı doğrulanmadığından ilişkisini keşif amaçlı yorumlayın.
+
+```{r forest, fig.width=10, fig.height=11}
+clinical_cohort <- transform(cohort, age10 = age_at_initial_pathologic_diagnosis / 10,
+                            weight = suppressWarnings(as.numeric(weight)))
+clinical_data <- subset(clinical_cohort, complete.cases(age10, sex, weight, stage))
+clinical_data$weight_sd <- as.numeric(scale(clinical_data$weight))
+clinical_model <- coxph(Surv(OS.time, OS) ~ age10 + sex + weight_sd + stage,
+                        data = clinical_data)
+print(cox.zph(clinical_model))
+
+forest_rows <- function(model, terms, labels, panel) {
+  ci <- exp(confint(model))[terms, , drop = FALSE]
+  data.frame(term = labels, panel = panel, n = model$n, events = model$nevent,
+             HR = exp(unname(coef(model)[terms])), lower = ci[, 1], upper = ci[, 2])
+}
+clinical_rows <- forest_rows(clinical_model, names(coef(clinical_model)),
+                             c("Yaş (10 yıl)", "Erkek / kadın", "Ağırlık (1 SS)",
+                               "Evre III–IV / I–II"), "Klinik model")
+gene_rows <- lapply(candidates, function(gene) {
+  dat <- clinical_cohort
+  dat$expression <- dat[[gene]]
+  dat <- subset(dat, complete.cases(age10, stage, expression))
+  dat$expression <- as.numeric(scale(dat$expression))
+  model <- coxph(Surv(OS.time, OS) ~ expression + age10 + stage, data = dat)
+  forest_rows(model, "expression", gene, "Gen ifadesi · yaş ve evreye göre düzeltilmiş")
+})
+forest <- rbind(clinical_rows, do.call(rbind, gene_rows))
+write.csv(forest, file.path(output_dir, "clinical_gene_forest.csv"), row.names = FALSE)
+forest$label <- sprintf("%s  (n=%d, olay=%d)", forest$term, forest$n, forest$events)
+forest$label <- factor(forest$label, levels = rev(unique(forest$label)))
+forest$panel <- factor(forest$panel, levels = unique(forest$panel))
+ggplot2::ggplot(forest, ggplot2::aes(x = HR, y = label, colour = panel)) +
+  ggplot2::geom_vline(xintercept = 1, linetype = "dashed", colour = "grey55") +
+  ggplot2::geom_errorbar(ggplot2::aes(xmin = lower, xmax = upper),
+                         orientation = "y", width = 0.15) +
+  ggplot2::geom_point(size = 3) +
+  ggplot2::facet_grid(panel ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  ggplot2::scale_colour_manual(values = unname(group_colors), guide = "none") +
+  ggplot2::scale_x_log10() +
+  ggplot2::labs(x = "Hazard oranı (%95 GA)", y = NULL) +
+  ggplot2::theme_minimal()
+```
+
+## Bulgudan panele ve grup projesine
+
+20 genlik imza için log-rank p değeri tüm grupta
+`r sprintf("%.3f", km_summary$p[1])`, kadınlarda
+`r sprintf("%.3f", km_summary$p[2])` ve erkeklerde
+`r sprintf("%.3f", km_summary$p[3])`. Kadınlardaki eğriler daha belirgin
+ayrılıyor. Kadın grubunda yalnızca `r sum(women$OS)` ölüm gözlendi ve
+yaş ve evreyi de içeren Cox modelinde skor × cinsiyet etkileşiminin p değeri
+`r sprintf("%.3f", interaction_table$p[interaction_table$model == "sex"])`.
+Bu görünüm, imzanın farklı gruplarda farklı performans gösterebileceği
+hipotezini doğuruyor. Cinsiyete özgü prognostik performansı sınamak için
+daha fazla olayı olan bağımsız bir melanom kohortu gerekir.
+
+Yeni bir imzayı yayımlanmış bir biyobelirteçle karşılaştırırken önce aynı
+kohortu, sonlanımı ve gruplama kuralını kullanarak Kaplan–Meier eğrilerine
+bakın. Log-rank p değeri gruplar arası ayrışmayı sınar. Klinik modelin
+üzerine ne kadar öngörü kattığını görmek için bağımsız veride C-indeksi,
+belirli bir zamandaki öngörü başarısı ve kalibrasyon gibi ölçüleri karşılaştırın.
+Bir imzanın genel sağkalımla ilişkisi prognostik bir bulgudur. İlaç direnci
+iddiasını sınamak için ilgili tedavinin ve yanıt veya direnç bilgisinin
+kayıtlı olduğu bir kohort gerekir.
+
+Forest grafiği, bir imzada hangi genlerin önceliklendirilebileceğini tek
+bakışta değerlendirmenizi sağlar. GEPIA'da genleri tek tek çıkarıp skoru
+yeniden hesaplamaya başlamadan önce yönü, HR'ı ve güven aralığını
+karşılaştırın. Her satır ayrı bir Cox modelinden gelir. Bir genin ayrı
+modeldeki ilişkisi, imza içinde diğer genlerin üzerine ne kadar bilgi
+kattığını ölçmez. Daha küçük ve düşük maliyetli bir qPCR paneli geliştirmek
+isterseniz, az genli modeli oluşturup tam imzayla bağımsız veride karşılaştırın.
+
+Grup projenizde şu sırayı izleyin:
+
+1. Bir biyolojik soru ve uygun bir keşif veri seti seçin. Karşılaştırmayı,
+   örnekleri ve biyolojik replikaları tanımlayın.
+2. Kalite kontrolü, DE ve GSEA veya ORA ile adayları belirleyin. Gen listesini,
+   skor tarifini ve test edeceğiniz sonlanımı kaydedin.
+3. Ölçümleri ve takip bilgisi hipotezinize uyan bir hasta kohortu arayın.
+   Bir bağımsız doğrulama kohortu seçebiliyorsanız aynı imzayı ve analiz
+   kurallarını orada sınayın.
+4. Önce hızlı Kaplan–Meier taramasını, ardından klinik değişkenlere göre
+   düzeltilmiş Cox modelini sunun. Her karşılaştırmada hasta ve olay sayısını,
+   HR'ı ve güven aralığını gösterin. Alt grup farkı hipoteziniz varsa
+   etkileşim terimini ayrı değerlendirin.
+5. Sunumu deneyin neyi modellediğiyle başlatın. Bulguların hangi hipotezi
+   desteklediğini, hangi sonuçların belirsiz kaldığını ve neyin doğrulanması
+   gerektiğini açıklayın.
+
+[Ders sunumu](https://docs.google.com/presentation/d/1i5eHH85MJrCoMh7ayRE9OrSVcerT7OeOM-A0FVTXPho/edit?usp=sharing)
+
+```{r session}
+sessionInfo()
+```
+

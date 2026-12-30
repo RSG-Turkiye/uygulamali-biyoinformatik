@@ -70,6 +70,12 @@ Python programlama ve `.ipynb` dosyalarının VS Code'da çalıştırılması ik
 
 Zamanı olan katılımcıların, ikinci hafta buluşmasından önce [Python notebook'unu](02-Hafta/Ders-Materyalleri/Ders-2-Python-Programlama.ipynb) baştan sona incelemesi önerilir. Önceden çalıştırmak zorunlu değildir; amaç konu başlıklarına ve örneklere göz atmaktır.
 
+### Hafta 4 — Biyobelirteçler ve sağkalım analizi
+
+Melanom hücrelerinde IFN-γ yanıtından aday genler seçiyor, TCGA-SKCM'de
+Kaplan–Meier eğrileri ve düzeltilmiş Cox modelleriyle genel sağkalımı
+inceliyoruz. [Hafta 4 ders materyali](04-Hafta/Ders-Materyalleri/README.md)
+
 ## Lisans / Licensing
 
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE-CODE)
