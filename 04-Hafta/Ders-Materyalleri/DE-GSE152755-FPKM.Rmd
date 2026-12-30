@@ -142,6 +142,57 @@ knitr::opts_chunk$set(error = FALSE, fig.path = "figures/")
 
 Ders verileri Rmd dosyasının yanındaki `data/` klasöründen okunur.
 
+## İfade matrisine göre yöntem seçimi
+
+- **Bulk RNA-seq ham gen sayımları.** Cihaz dizileme okumalarını üretir.
+  Okumaları genlere atayan sayım adımı, örneğin featureCounts, tam sayı
+  matrisi oluşturur. Böyle bir matrisle [Hafta 3'teki DESeq2 iş akışını](../../03-Hafta/Ders-Materyalleri/README.md)
+  kullanabilirsiniz. DESeq2 kütüphane büyüklüğüne göre düzeltmeyi model içinde
+  yapar. [DESeq2 kılavuzu](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html)
+- **Mikrodizi sinyali veya işlenmiş ifade matrisi.** Mikrodizi tarayıcısı
+  probların floresans yoğunluğunu ölçer. Normalize edilmiş, uygun log
+  ölçeğindeki yoğunluklar ondalıklı olabilir. limma mikrodizi analizi için
+  geliştirilmişti ve bugün RNA-seq iş akışlarını da destekliyor. Bu derste
+  GEO'nun hazır FPKM değerlerini `log2(FPKM + 1)` ölçeğine alıp
+  eşleştirilmiş bir limma modeli kuruyoruz. [limma makalesi](https://pmc.ncbi.nlm.nih.gov/articles/PMC4402510/)
+
+Ondalık görmek bir ipucudur. Veri kaydındaki işleme açıklamasından birimi
+doğrulayın. Örneğin Salmon'un tahmini sayımları da ondalıklı olabilir ve
+`tximport` üzerinden DESeq2'ye aktarılabilir. FPKM'yi yuvarlamak ham sayımları
+geri getirmez. FPKM, gen uzunluğuna ve kütüphane büyüklüğüne göre ölçeklenmiş
+bir ifade ölçüsüdür.
+
+```{r ifade-matrisi-semasi, echo=FALSE, fig.width=10, fig.height=5, fig.alt="RNA-seq ham gen sayımları DESeq2'ye, işlenmiş mikrodizi yoğunlukları ve GEO FPKM değerleri limma'ya giden üç örnek akışta gösteriliyor."}
+input_paths <- data.frame(
+  row = rep(3:1, each = 3),
+  column = rep(c(1.4, 4.4, 7.4), 3),
+  label = c("Bulk RNA-seq\nOkuma üretimi ve\ngenlere atama",
+            "Ham gen sayımı\n  24    31\n105  128",
+            "DESeq2\nHafta 3",
+            "Mikrodizi\nProb taraması ve\nnormalizasyon",
+            "Log sinyal yoğunluğu\n5.42   6.10\n8.07   7.88",
+            "limma\nMikrodizi iş akışı",
+            "Bulk RNA-seq\nGEO'da işlenmiş\nifade matrisi",
+            "FPKM\n  1.42    2.31\n18.50  21.76",
+            "log₂(FPKM + 1)\n→ limma · Hafta 4"),
+  colour = rep(c("#30343B", "#30343B", "#A36B00"), each = 3)
+)
+connections <- data.frame(row = rep(3:1, each = 2), from = rep(c(2.52, 5.52), 3))
+ggplot() +
+  geom_segment(data = connections, aes(x = from, xend = from + .72, y = row, yend = row),
+               colour = "grey45", arrow = grid::arrow(length = grid::unit(2.5, "mm"))) +
+  geom_tile(data = input_paths, aes(column, row, colour = colour),
+            width = 2.17, height = .7, fill = "white", linewidth = .7) +
+  geom_text(data = input_paths, aes(column, row, label = label, colour = colour),
+            size = 3.75, lineheight = .95) +
+  scale_colour_identity() +
+  coord_cartesian(xlim = c(.25, 8.55), ylim = c(.55, 3.45)) +
+  labs(title = "1 · Ölçümü tanı       2 · Matrisin birimini kontrol et       3 · Yöntemi seç",
+       subtitle = "Temsili matrisler · satırlar gen veya prob, sütunlar örnek") +
+  theme_void(base_size = 13) +
+  theme(plot.margin = margin(12, 14, 12, 14))
+```
+
 ## Girdi ve örnek eşleştirme
 
 ```{r girdi-ve-ornekler}
@@ -502,12 +553,13 @@ dağılımını gösterir. Alt grup eğrileri ve düzeltilmiş model farklı
 sorulara cevap verir.
 
 ```{r survival-subgroups, fig.width=11, fig.height=7}
-km_plot <- function(dat, title, palette = unname(group_colors)) {
+km_plot <- function(dat, title, palette = unname(group_colors),
+                    end_day = max(km_data$OS.time), tick_days = 500) {
   fit <- survfit(Surv(OS.time, OS) ~ group, data = dat)
   ggsurvplot(fit, data = dat, risk.table = TRUE, conf.int = TRUE,
              pval = TRUE, palette = palette, ggtheme = theme_minimal(),
              title = title, legend.title = "İmza skoru", legend.labs = levels(dat$group),
-             xlim = c(0, max(km_data$OS.time)),
+             xlim = c(0, end_day), break.time.by = tick_days,
              xlab = "Gün", ylab = "Genel sağkalım olasılığı")
 }
 
@@ -571,6 +623,70 @@ if (length(interaction_models)) {
     print(knitr::kable(interaction_table, digits = 3))
   }
 }
+```
+
+## İlk 1.000 güne yakınlaşma ve medyan sağkalım
+
+### Grafiğin penceresi ile analiz süresi
+
+Yukarıdaki kadın alt grubu grafiği bütün takip süresini gösteriyor. İlk
+500 veya 1.000 güne yakınlaşmak, olayların yoğunlaştığı dönemi ve eğrilerin
+ne zaman ayrıldığını daha okunur kılabilir. Aşağıdaki grafikte `xlim`
+yalnızca görünümü değiştirir. Kaplan–Meier tahmini, risk kümesi hesabı ve
+log-rank p değeri aynı takip verisine dayanır.
+
+```{r km-yakinlasma, fig.width=10, fig.height=6, fig.alt="Kadın alt grubu için Kaplan–Meier grafiğinin ilk 1.000 güne yakınlaştırılmış hali. Log-rank p değeri tam takiptekiyle aynı."}
+print(km_plot(women, "Kadınlar · ilk 1.000 günün görünümü",
+              end_day = 1000, tick_days = 250))
+```
+
+Araştırma sorusu özellikle **ilk 1.000 gündeki sağkalım** ise süreyi
+analizden önce gerekçelendirin. Bu örnekte 1.000. günden sonra gerçekleşen
+ölümler o tarihte sağ sansürlenir. İlk 1.000 günde gözlenen olaylar ve daha
+erken sansürler korunur. Bu durumda yeniden hesaplanan p değeri farklı
+olabilir çünkü testin sorduğu zaman aralığı değişmiştir. Birkaç kesim
+noktasını denedikten sonra en küçük p değerini seçmek, rastlantısal bir
+ayrımı güçlü bir bulgu gibi gösterebilir.
+
+```{r km-sinirli-takip}
+end_day <- 1000
+women_1000 <- transform(women,
+                        OS = as.integer(OS == 1 & OS.time <= end_day),
+                        OS.time = pmin(OS.time, end_day))
+knitr::kable(data.frame(
+  Takip = c("Tam takip", "1.000 günde idari sansür"),
+  Olay = c(sum(women$OS), sum(women_1000$OS)),
+  log_rank_p = c(logrank_p(women), logrank_p(women_1000))
+), digits = 3)
+```
+
+### Medyan sağkalımı eğriden okuma
+
+Y ekseninde %50'den yatay ilerleyin. Eğrinin bu düzeye ulaştığı yerden
+x eksenine inerek medyan sağkalım süresini okuyun. Kaplan–Meier eğrisi
+takip boyunca %50'nin üzerinde kalırsa medyan için **ulaşılmadı** yazın.
+Tabloda hesaplanamayan güven aralığı sınırları `NA` olarak görünür.
+Medyan, eğrinin bir özetidir. Log-rank testi ise eğrileri takip boyunca
+karşılaştırır. [R survival kılavuzu](https://cloud.r-project.org/web/packages/survival/refman/survival.html)
+
+```{r km-medyan-sagkalim, fig.width=10, fig.height=6, fig.alt="Kadınların Kaplan–Meier eğrisinde yüzde 50 çizgisi ve ulaşılan medyanı gün eksenine yansıtan dikey çizgi."}
+women_fit <- survfit(Surv(OS.time, OS) ~ group, data = women)
+median_table <- surv_median(women_fit)
+median_plot <- ggsurvplot(women_fit, data = women,
+                          surv.median.line = "hv", risk.table = TRUE,
+                          legend.title = "İmza skoru", legend.labs = levels(women$group),
+                          palette = unname(group_colors), ggtheme = theme_minimal(),
+                          title = "Kadınlar · sağkalım eğrisi %50'ye ne zaman ulaşıyor?",
+                          xlab = "Gün", ylab = "Genel sağkalım olasılığı")
+print(median_plot)
+knitr::kable(data.frame(
+  Grup = sub("^group=", "", median_table$strata),
+  `Medyan (gün)` = ifelse(is.na(median_table$median), "Ulaşılmadı",
+                          format(round(median_table$median, 1), trim = TRUE)),
+  `%95 GA alt` = median_table$lower,
+  `%95 GA üst` = median_table$upper,
+  check.names = FALSE
+), digits = 1)
 ```
 
 ## Klinik değişkenler ve gen ifadesi: forest grafiği
@@ -698,8 +814,6 @@ Grup projenizde şu sırayı izleyin:
 5. Sunumu deneyin neyi modellediğiyle başlatın. Bulguların hangi hipotezi
    desteklediğini, hangi sonuçların belirsiz kaldığını ve neyin doğrulanması
    gerektiğini açıklayın.
-
-[Ders sunumu](https://docs.google.com/presentation/d/1i5eHH85MJrCoMh7ayRE9OrSVcerT7OeOM-A0FVTXPho/edit?usp=sharing)
 
 ```{r session}
 sessionInfo()

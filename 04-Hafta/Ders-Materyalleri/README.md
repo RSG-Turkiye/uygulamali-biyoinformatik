@@ -11,6 +11,8 @@ Hafta 4 · Melanomda IFN-γ yanıtından sağkalım analizine
   - [Paketlerin kurulması](#paketlerin-kurulması)
   - [R oturumunun hazırlanması](#r-oturumunun-hazırlanması)
   - [Paketlerin yüklenmesi](#paketlerin-yüklenmesi)
+- [İfade matrisine göre yöntem
+  seçimi](#i̇fade-matrisine-göre-yöntem-seçimi)
 - [Girdi ve örnek eşleştirme](#girdi-ve-örnek-eşleştirme)
 - [Örnek kalite kontrolü](#örnek-kalite-kontrolü)
   - [PCA](#pca)
@@ -28,6 +30,11 @@ Hafta 4 · Melanomda IFN-γ yanıtından sağkalım analizine
   okuyalım](#kaplanmeier-eğrisini-adım-adım-okuyalım)
 - [Medyan kesimi ve 20 genlik imza](#medyan-kesimi-ve-20-genlik-imza)
 - [Medyan gruplarında kimler var?](#medyan-gruplarında-kimler-var)
+- [İlk 1.000 güne yakınlaşma ve medyan
+  sağkalım](#i̇lk-1000-güne-yakınlaşma-ve-medyan-sağkalım)
+  - [Grafiğin penceresi ile analiz
+    süresi](#grafiğin-penceresi-ile-analiz-süresi)
+  - [Medyan sağkalımı eğriden okuma](#medyan-sağkalımı-eğriden-okuma)
 - [Klinik değişkenler ve gen ifadesi: forest
   grafiği](#klinik-değişkenler-ve-gen-ifadesi-forest-grafiği)
 - [Bulgudan panele ve grup
@@ -193,6 +200,31 @@ library(survminer)
 ```
 
 Ders verileri Rmd dosyasının yanındaki `data/` klasöründen okunur.
+
+## İfade matrisine göre yöntem seçimi
+
+- **Bulk RNA-seq ham gen sayımları.** Cihaz dizileme okumalarını üretir.
+  Okumaları genlere atayan sayım adımı, örneğin featureCounts, tam sayı
+  matrisi oluşturur. Böyle bir matrisle [Hafta 3’teki DESeq2 iş
+  akışını](../../03-Hafta/Ders-Materyalleri/README.md)
+  kullanabilirsiniz. DESeq2 kütüphane büyüklüğüne göre düzeltmeyi model
+  içinde yapar. [DESeq2
+  kılavuzu](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html)
+- **Mikrodizi sinyali veya işlenmiş ifade matrisi.** Mikrodizi
+  tarayıcısı probların floresans yoğunluğunu ölçer. Normalize edilmiş,
+  uygun log ölçeğindeki yoğunluklar ondalıklı olabilir. limma mikrodizi
+  analizi için geliştirilmişti ve bugün RNA-seq iş akışlarını da
+  destekliyor. Bu derste GEO’nun hazır FPKM değerlerini `log2(FPKM + 1)`
+  ölçeğine alıp eşleştirilmiş bir limma modeli kuruyoruz. [limma
+  makalesi](https://pmc.ncbi.nlm.nih.gov/articles/PMC4402510/)
+
+Ondalık görmek bir ipucudur. Veri kaydındaki işleme açıklamasından
+birimi doğrulayın. Örneğin Salmon’un tahmini sayımları da ondalıklı
+olabilir ve `tximport` üzerinden DESeq2’ye aktarılabilir. FPKM’yi
+yuvarlamak ham sayımları geri getirmez. FPKM, gen uzunluğuna ve
+kütüphane büyüklüğüne göre ölçeklenmiş bir ifade ölçüsüdür.
+
+<img src="figures/ifade-matrisi-semasi-1.png" alt="RNA-seq ham gen sayımları DESeq2'ye, işlenmiş mikrodizi yoğunlukları ve GEO FPKM değerleri limma'ya giden üç örnek akışta gösteriliyor."  />
 
 ## Girdi ve örnek eşleştirme
 
@@ -714,12 +746,13 @@ gerekir. Aşağıdaki çapraz tablo cinsiyet dağılımını gösterir. Alt grup
 eğrileri ve düzeltilmiş model farklı sorulara cevap verir.
 
 ``` r
-km_plot <- function(dat, title, palette = unname(group_colors)) {
+km_plot <- function(dat, title, palette = unname(group_colors),
+                    end_day = max(km_data$OS.time), tick_days = 500) {
   fit <- survfit(Surv(OS.time, OS) ~ group, data = dat)
   ggsurvplot(fit, data = dat, risk.table = TRUE, conf.int = TRUE,
              pval = TRUE, palette = palette, ggtheme = theme_minimal(),
              title = title, legend.title = "İmza skoru", legend.labs = levels(dat$group),
-             xlim = c(0, max(km_data$OS.time)),
+             xlim = c(0, end_day), break.time.by = tick_days,
              xlab = "Gün", ylab = "Genel sağkalım olasılığı")
 }
 
@@ -844,6 +877,94 @@ if (length(interaction_models)) {
 | stage | score:stageIII–IV | 1.533 | 0.30 |
 | sex   | score:sexMALE     | 1.833 | 0.17 |
 
+## İlk 1.000 güne yakınlaşma ve medyan sağkalım
+
+### Grafiğin penceresi ile analiz süresi
+
+Yukarıdaki kadın alt grubu grafiği bütün takip süresini gösteriyor. İlk
+500 veya 1.000 güne yakınlaşmak, olayların yoğunlaştığı dönemi ve
+eğrilerin ne zaman ayrıldığını daha okunur kılabilir. Aşağıdaki grafikte
+`xlim` yalnızca görünümü değiştirir. Kaplan–Meier tahmini, risk kümesi
+hesabı ve log-rank p değeri aynı takip verisine dayanır.
+
+``` r
+print(km_plot(women, "Kadınlar · ilk 1.000 günün görünümü",
+              end_day = 1000, tick_days = 250))
+```
+
+    ## Ignoring unknown labels:
+    ## • colour : "İmza skoru"
+
+<img src="figures/km-yakinlasma-1.png" alt="Kadın alt grubu için Kaplan–Meier grafiğinin ilk 1.000 güne yakınlaştırılmış hali. Log-rank p değeri tam takiptekiyle aynı."  />
+
+Araştırma sorusu özellikle **ilk 1.000 gündeki sağkalım** ise süreyi
+analizden önce gerekçelendirin. Bu örnekte 1.000. günden sonra
+gerçekleşen ölümler o tarihte sağ sansürlenir. İlk 1.000 günde gözlenen
+olaylar ve daha erken sansürler korunur. Bu durumda yeniden hesaplanan p
+değeri farklı olabilir çünkü testin sorduğu zaman aralığı değişmiştir.
+Birkaç kesim noktasını denedikten sonra en küçük p değerini seçmek,
+rastlantısal bir ayrımı güçlü bir bulgu gibi gösterebilir.
+
+``` r
+end_day <- 1000
+women_1000 <- transform(women,
+                        OS = as.integer(OS == 1 & OS.time <= end_day),
+                        OS.time = pmin(OS.time, end_day))
+knitr::kable(data.frame(
+  Takip = c("Tam takip", "1.000 günde idari sansür"),
+  Olay = c(sum(women$OS), sum(women_1000$OS)),
+  log_rank_p = c(logrank_p(women), logrank_p(women_1000))
+), digits = 3)
+```
+
+| Takip                    | Olay | log_rank_p |
+|:-------------------------|-----:|-----------:|
+| Tam takip                |   11 |      0.096 |
+| 1.000 günde idari sansür |   11 |      0.096 |
+
+### Medyan sağkalımı eğriden okuma
+
+Y ekseninde %50’den yatay ilerleyin. Eğrinin bu düzeye ulaştığı yerden x
+eksenine inerek medyan sağkalım süresini okuyun. Kaplan–Meier eğrisi
+takip boyunca %50’nin üzerinde kalırsa medyan için **ulaşılmadı** yazın.
+Tabloda hesaplanamayan güven aralığı sınırları `NA` olarak görünür.
+Medyan, eğrinin bir özetidir. Log-rank testi ise eğrileri takip boyunca
+karşılaştırır. [R survival
+kılavuzu](https://cloud.r-project.org/web/packages/survival/refman/survival.html)
+
+``` r
+women_fit <- survfit(Surv(OS.time, OS) ~ group, data = women)
+median_table <- surv_median(women_fit)
+median_plot <- ggsurvplot(women_fit, data = women,
+                          surv.median.line = "hv", risk.table = TRUE,
+                          legend.title = "İmza skoru", legend.labs = levels(women$group),
+                          palette = unname(group_colors), ggtheme = theme_minimal(),
+                          title = "Kadınlar · sağkalım eğrisi %50'ye ne zaman ulaşıyor?",
+                          xlab = "Gün", ylab = "Genel sağkalım olasılığı")
+print(median_plot)
+```
+
+    ## Ignoring unknown labels:
+    ## • colour : "İmza skoru"
+
+<img src="figures/km-medyan-sagkalim-1.png" alt="Kadınların Kaplan–Meier eğrisinde yüzde 50 çizgisi ve ulaşılan medyanı gün eksenine yansıtan dikey çizgi."  />
+
+``` r
+knitr::kable(data.frame(
+  Grup = sub("^group=", "", median_table$strata),
+  `Medyan (gün)` = ifelse(is.na(median_table$median), "Ulaşılmadı",
+                          format(round(median_table$median, 1), trim = TRUE)),
+  `%95 GA alt` = median_table$lower,
+  `%95 GA üst` = median_table$upper,
+  check.names = FALSE
+), digits = 1)
+```
+
+| Grup   | Medyan (gün) | %95 GA alt | %95 GA üst |
+|:-------|:-------------|-----------:|-----------:|
+| Düşük  | 636          |        393 |         NA |
+| Yüksek | Ulaşılmadı   |        721 |         NA |
+
 ## Klinik değişkenler ve gen ifadesi: forest grafiği
 
 1.  Ortadaki dikey çizgi **HR = 1** referansıdır. Nokta veya kare,
@@ -964,15 +1085,9 @@ Grup projenizde şu sırayı izleyin:
     hipotezi desteklediğini, hangi sonuçların belirsiz kaldığını ve
     neyin doğrulanması gerektiğini açıklayın.
 
-[Ders
-sunumu](https://docs.google.com/presentation/d/1i5eHH85MJrCoMh7ayRE9OrSVcerT7OeOM-A0FVTXPho/edit?usp=sharing)
-
 ``` r
 sessionInfo()
 ```
-
-    ## Warning in system("timedatectl", intern = TRUE): running command 'timedatectl'
-    ## had status 1
 
     ## R version 4.6.1 (2026-06-24)
     ## Platform: x86_64-pc-linux-gnu
