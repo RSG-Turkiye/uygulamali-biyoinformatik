@@ -106,9 +106,11 @@ sonuçları yorumlamaya yardımcı olmak ve kendi açıklamanızı gözden geçi
 için kullanabilirsiniz. Slaytları ve anlatımı grubunuz hazırlamalı.
 Yapay zekâya hazır sunum ürettirip teslim etmeyin.
 
-[Güncel örnek grup sunumu](Hafta-4-Ornek-Grup-Sunumu.pdf)
-Hafta 4'teki melanom analizini aşağıdaki yapıyla anlatıyor. Teşekkür
-slaydından sonra PCA, MA ve tam forest grafiği yedek slayt olarak geliyor.
+[Örnek grup sunumu (PDF)](Hafta-4-Ornek-Grup-Sunumu.pdf)
+Hafta 4'teki melanom analizini aşağıdaki yapıyla anlatıyor. Volcano grafiğinin
+ardından ifade ısı haritası, IFN-γ ve kontrol örneklerindeki gen ifade
+desenlerini gösteriyor. Teşekkür slaydından sonra PCA, MA ve tam forest
+grafiği yedek slayt olarak geliyor.
 
 1. **Arka plan.** Soru biyolojik veya klinik açıdan neden önemli? Önceki
    çalışma ne buldu ve sizin inceleyeceğiniz hangi soru açık kaldı?
