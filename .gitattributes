@@ -1,3 +1,6 @@
 # Count Python source files and Jupyter notebooks as Python in GitHub Linguist.
 *.py linguist-language=Python
 *.ipynb linguist-language=Python
+
+# Count the workshop's R Markdown analysis notebooks as R.
+*.[Rr][Mm][Dd] linguist-language=R linguist-detectable=true
