@@ -21,6 +21,7 @@ Hafta 4 · Melanomda IFN-γ yanıtından sağkalım analizine
 - [Hallmark GSEA](#hallmark-gsea)
 - [İlk 20 genin ifade ısı haritası](#i̇lk-20-genin-ifade-ısı-haritası)
 - [TCGA-SKCM için adaylar](#tcga-skcm-için-adaylar)
+  - [İmzadaki genler ne yapıyor?](#i̇mzadaki-genler-ne-yapıyor)
 - [TCGA-SKCM kohortu ve veri
   eşleştirme](#tcga-skcm-kohortu-ve-veri-eşleştirme)
 - [Cox modeli ve orantılı hazard
@@ -351,7 +352,7 @@ volcano <- transform(result, direction = ifelse(
   adj.P.Val < 0.05 & abs(logFC) >= 1,
   ifelse(logFC > 0, "Artan", "Azalan"), "Eşik dışı"
 ))
-ggplot2::ggplot(volcano, ggplot2::aes(logFC, -log10(pmax(adj.P.Val, .Machine$double.xmin)),
+volcano_plot <- ggplot2::ggplot(volcano, ggplot2::aes(logFC, -log10(pmax(adj.P.Val, .Machine$double.xmin)),
                                     color = direction)) +
   ggplot2::geom_point(alpha = 0.55, size = 1.2) +
   ggplot2::geom_vline(xintercept = c(-1, 1), linetype = 2) +
@@ -361,6 +362,7 @@ ggplot2::ggplot(volcano, ggplot2::aes(logFC, -log10(pmax(adj.P.Val, .Machine$dou
   ggplot2::labs(x = "IFN-γ − kontrol (log2 FPKM + 1)",
                 y = "−log10(BH düzeltilmiş p)", color = "İfade değişimi") +
   ggplot2::theme_minimal()
+volcano_plot
 ```
 
 ![](figures/volcano-1.png)<!-- -->
@@ -497,6 +499,32 @@ knitr::kable(shortlist, digits = 3)
 | 54  | PML    | 1.409 |     0.001 |
 | 55  | ZNFX1  | 1.630 |     0.001 |
 | 57  | IFIT3  | 2.885 |     0.001 |
+
+### İmzadaki genler ne yapıyor?
+
+Hallmark IFN-γ yanıtının pozitif zenginleşmesi, hücrelerin verilen IFN-γ
+sinyaline beklenen yönde yanıt verdiğini gösteriyor. TNFα/NF-κB ve
+kompleman yolaklarının zenginleşmesi, kültürde inflamasyonla ilişkili
+bir ifade programının da ortaya çıktığını düşündürüyor.
+
+İmzadan üç örnek gen seçtik. **IRF1** bağışıklık yanıtında gen ifadesini
+düzenler. **TAP1**, MHC sınıf I sunumu için peptit taşınmasına yardım
+eder. **IDO1**, triptofan yıkımında görev alır ve bağışıklık yanıtını
+etkileyebilir. Grafikte bu genlerin IFN-γ sonrası ifade değişimlerini
+görüyoruz. [IRF1](https://www.ncbi.nlm.nih.gov/gene/3659) ·
+[TAP1](https://medlineplus.gov/genetics/gene/tap1/) ·
+[IDO1](https://www.ncbi.nlm.nih.gov/gene/3620)
+
+``` r
+example_genes <- c("IRF1", "TAP1", "IDO1")
+signature_examples <- subset(volcano, symbol %in% intersect(shortlist$symbol, example_genes))
+volcano_plot +
+  ggrepel::geom_text_repel(data = signature_examples, ggplot2::aes(label = symbol),
+                           colour = "#30343B", seed = 123, size = 4,
+                           min.segment.length = 0, box.padding = 0.55)
+```
+
+![](figures/signature-volcano-1.png)<!-- -->
 
 ## TCGA-SKCM kohortu ve veri eşleştirme
 
@@ -1084,6 +1112,14 @@ Grup projenizde şu sırayı izleyin:
 5.  Sunumu deneyin neyi modellediğiyle başlatın. Bulguların hangi
     hipotezi desteklediğini, hangi sonuçların belirsiz kaldığını ve
     neyin doğrulanması gerektiğini açıklayın.
+
+**Sunumu sade ve etkili hazırlayın.** Her slaytta tek ana mesaj ve
+okunabilir bir grafik hedefleyin. Yapay zekâyı sunum akışını planlamak,
+grafikleri yorumlamaya yardımcı olmak ve kendi açıklamanızı gözden
+geçirmek için kullanabilirsiniz. Son slaytları ve anlatımı grubunuz
+hazırlamalı. Yapay zekâya hazır sunum ürettirip teslim etmeyin. Jüri,
+sunumun açıklığını ve grubun figürleri kendi sözleriyle açıklamasını
+puanlar. [Grup projesi ve puanlama](../Odevler/README.md)
 
 ``` r
 sessionInfo()
